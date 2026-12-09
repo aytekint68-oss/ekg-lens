@@ -200,14 +200,6 @@
     height: auto;
     display: block;
   }
-  .crop-hint {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.22);
-    border-radius: 8px;
-    padding: 7px 10px;
-  }
   .image-tools {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -428,9 +420,6 @@
     <div class="preview-wrap" id="previewWrap">
       <div class="preview-frame">
         <canvas id="previewCanvas"></canvas>
-      </div>
-      <div class="crop-hint">
-        🔬 <strong>Çoklu-Bölge Yüksek Çözünürlüklü Tarama Aktif:</strong> Tam sayfa ile birlikte ekstremite (I–aVF) ve prekordiyal (V1–V6) derivasyonlar yakın plan kırpılarak ayrı ayrı incelenir.
       </div>
       <div class="image-tools">
         <button type="button" class="tool-btn" onclick="rotateImage90()">↻ Döndür</button>
@@ -660,8 +649,10 @@ function renderPreview() {
   const halfW = Math.round(cw * 0.56);
   const leftB64 = extractCropBase64(workCanvas, 0, 0, halfW, ch, 1400);
   const rightB64 = extractCropBase64(workCanvas, cw - halfW, 0, halfW, ch, 1400);
+  const stripH = Math.round(ch * 0.38);
+  const bottomStripB64 = extractCropBase64(workCanvas, 0, ch - stripH, cw, stripH, 1800);
 
-  imageBundle = { full: fullB64, leftHalf: leftB64, rightHalf: rightB64 };
+  imageBundle = { full: fullB64, leftHalf: leftB64, rightHalf: rightB64, bottomStrip: bottomStripB64 };
 }
 
 async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
@@ -677,7 +668,9 @@ async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
           { text: "GÖRSEL 2 (Sol Yarı Yakın Plan — Ekstremite Derivasyonları I, II, III, aVR, aVL, aVF):" },
           { inline_data: { mime_type: "image/jpeg", data: bundle.leftHalf } },
           { text: "GÖRSEL 3 (Sağ Yarı Yakın Plan — Prekordiyal Derivasyonlar V1–V6):" },
-          { inline_data: { mime_type: "image/jpeg", data: bundle.rightHalf } }
+          { inline_data: { mime_type: "image/jpeg", data: bundle.rightHalf } },
+          { text: "GÖRSEL 4 (Alt Ritim Şeridi Tam Genişlik Yakın Plan — Kesintisiz P-P ve R-R Takibi İçin):" },
+          { inline_data: { mime_type: "image/jpeg", data: bundle.bottomStrip } }
         ]
       }],
       generationConfig: {
@@ -761,7 +754,7 @@ async function startAiAnalysis() {
   const clinicalNote = document.getElementById("clinicalContextInput").value.trim();
 
   btn.disabled = true;
-  btn.textContent = "⏳ 3 Bölge Yakın Plan Taranıyor...";
+  btn.textContent = "⏳ EKG İnceleniyor...";
   simSlot.innerHTML = "";
   out.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -769,33 +762,39 @@ async function startAiAnalysis() {
     ? `HASTANIN KLİNİK ÖYKÜSÜ / ŞİKAYETİ: "${clinicalNote}" (Ayırıcı tanıda klinik ön olasılığı mutlaka hesaba kat.)`
     : `HASTANIN KLİNİK ÖYKÜSÜ: Belirtilmedi.`;
 
-  const prompt = `Sen kıdemli bir kardiyoloji ve klinik elektrofizyoloji uzmanısın. Sana aynı EKG kaydının 3 görüntüsü gönderildi:
+  const prompt = `Sen kıdemli bir kardiyoloji ve klinik elektrofizyoloji uzmanısın. Sana aynı EKG kaydının 4 görüntüsü gönderildi:
 - GÖRSEL 1: Tam 12-derivasyon genel görünüm
 - GÖRSEL 2: Sol yarı (ekstremite derivasyonları) yüksek çözünürlüklü yakın plan
 - GÖRSEL 3: Sağ yarı (prekordiyal V1–V6 derivasyonları) yüksek çözünürlüklü yakın plan
+- GÖRSEL 4: En alttaki uzun ritim şeridinin tam genişlikli yüksek çözünürlüklü yakın planı
 
 ${contextSection}
 
-KRİTİK YANILMA ÖNLEME PROTOKOLÜ ("NORMAL SİNÜS RİTMİ" DEMEDEN ÖNCE ZORUNLU KONTROLLER):
-Asla yüzeysel bakışla hemen "Normal Sinüs Ritmi" deme! Yakın plan görselleri (Görsel 2 ve Görsel 3) inceleyerek şu 6 gizli patolojiyi tek tek dışla:
-1. WOLFF-PARKINSON-WHITE (WPW) / PRE-EKSİTASYON KONTROLÜ:
-   - P dalgasının bitimi ile QRS başlangıcı arasında düz izoelektrik PR segmenti var mı, yoksa P bitmeden QRS tabanı yavaş/eğik yükselen bir DELTA DALGASI (slurred upstroke) ile mi başlıyor?
-   - PR aralığı 3 küçük kareden kısa (<120 ms) ve QRS tabanı genişlemiş mi?
-   - III, aVF veya V1'de negatif delta dalgası (pseudoinfarktüs QS paterni) var mı? Bunlardan biri bile varsa WPW Pre-eksitasyon olarak tanıla!
-2. DAL BLOKLARI (RBBB / LBBB / FASİKÜLER BLOK):
-   - QRS süresi ≥3 küçük kare (≥120 ms) mi? V1'de rSR' (RBBB) veya derin geniş QS + V5-V6'da çentikli monofazik R (LBBB) var mı?
-3. GİZLİ İSKEMİ & STEMI EŞDEĞERLERİ:
-   - V1–V4, II-III-aVF veya I-aVL-V5-V6'da ST elevasyonu/depresyonu veya resiprokal değişiklik var mı?
-   - Wellens Sendromu (V2–V3'te bifazik veya derin simetrik T negatifliği) veya De Winter paterni var mı?
-4. KANALOPATİLER & ELEKTROLİT:
-   - Brugada Tip 1 (V1–V2'de ≥2 mm kubbeli coved ST elevasyonu + negatif T), Uzun QT (QT > R-R yarısı), Hiperkalemi (sivri çadır T) var mı?
-5. RİTİM & AV İLETİM:
-   - R-R düzenli mi, her QRS öncesi P var mı, PR >5 küçük kare (>200 ms) mi?
-6. Yukarıdaki 5 maddede hiçbir anormallik saptanmazsa o zaman "Normal Sinüs Ritmi" sonucuna var.
+KRİTİK YANILMA ÖNLEME PROTOKOLÜ (ADIM ADIM UYGULA):
+
+ADIM 1 — KESİNTİSİZ RİTİM ŞERİDİNDE (GÖRSEL 4) P VE QRS SAYIMI (AV BLOK KİLİDİ):
+- Önce yalnızca GÖRSEL 4 (alt ritim şeridi) boyunca soldan sağa tüm P dalgalarını (T dalgalarının tepesine veya QRS içine binmiş gizli P çentikleri dahil) ve tüm QRS komplekslerini tek tek say.
+- P sayısı ile QRS sayısını karşılaştır!
+- EĞER P dalgaları kendi içinde düzenli atıyor (P-P sabit, ~60–110/dk), QRS'ler ise yavaş (<50/dk, R-R >6 büyük kare) ve düzenli atıyor, PR aralığı her vuruda rastgele değişiyor (sabit bir PR ilişkisi yoksa) ve P sayısı > QRS sayısı ise:
+  → BU RİTİM KESİNLİKLE **3. DERECE (TAM) AV BLOK**'TUR!
+  → Tam AV blokta görülen geniş QRS kompleksi **ventriküler kaçış ritmidir**; 1:1 AV iletim (her QRS önünde sabit PR aralıklı bir P dalgası) kanıtlanmadan ASLA "Sol Dal Bloğu (LBBB)" veya "Sağ Dal Bloğu (RBBB)" tanısı koyma!
+- EĞER bazı P dalgalarının arkasından QRS gelmiyor ve iletilenlerde PR giderek uzuyorsa → 2. Derece AV Blok Mobitz Tip I (Wenckebach); iletilenlerde PR sabit iken aniden P düşüyorsa → Mobitz Tip II veya 2:1 / Yüksek Dereceli AV Blok olarak tanıla.
+
+ADIM 2 — WOLFF-PARKINSON-WHITE (WPW) / PRE-EKSİTASYON KONTROLÜ (1:1 AV İLETİM VARSA):
+- Her QRS önünde sabit bir P varsa bile, P dalgasının bitimi ile QRS başlangıcı arasında düz izoelektrik PR segmenti var mı yoksa P bitmeden QRS tabanı eğik yükselen bir DELTA DALGASI (slurred upstroke) ile mi başlıyor kontrol et.
+- PR <120 ms (<3 küçük kare) ve delta dalgası varsa (veya III, aVF, V1'de negatif delta QS paterni varsa) WPW Pre-eksitasyon olarak tanıla.
+
+ADIM 3 — DAL BLOKLARI (YALNIZCA 1:1 AV İLETİM DOĞRULANDIYSA):
+- Her QRS önünde sabit PR aralıklı P dalgası olduğu kesinleştikten sonra QRS ≥120 ms (≥3 küçük kare) ise V1 ve V5–V6 morfolojisine bakarak RBBB veya LBBB tanısı koy (LBBB'deki sekonder ST-T değişikliklerini primer akut MI ile karıştırma).
+
+ADIM 4 — İSKEMİ, STEMI EŞDEĞERLERİ VE KANALOPATİLER:
+- Anatomik derivasyon gruplarında ST elevasyonu/depresyonu ve resiprokal değişiklikleri, Wellens (V2–V3 bifazik/derin T), De Winter, Brugada Tip 1 (V1–V2 coved ST), Uzun QT ve Hiperkalemiyi kontrol et.
+
+ADIM 5 — Yukarıdaki 4 adımda hiçbir patoloji saptanmazsa "Normal Sinüs Ritmi" sonucuna var.
 
 RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak şekilde):
 
-🔍 GÖRÜNTÜ GÜVENİLİRLİĞİ: [Yüksek / Orta / Düşük — neden]
+🔍 GÖRÜNTÜ GÜVENİLİRLİĞİ: [Yüksek / Orta / Düşük — tek cümle neden]
 
 1. EN OLASI TANI VE AYIRICI TANI
 • En Olası Tanı: ...
@@ -804,10 +803,10 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 2. KLİNİK YAKLAŞIM ÖZETİ
 • ...
 
-3. Yakın Plan Dalga & Aralık Bulguları
-• Kalp Hızı ve Ritim: ...
-• P Dalgası & PR Aralığı (Kısa PR / Delta Dalgası Kontrolü): ...
-• QRS Kompleksi (Süre, Aks, RBBB/LBBB/Pre-eksitasyon): ...
+3. Dalga, İletim ve Aralık Analizi
+• Ritim Şeridi P:QRS İlişkisi & Kalp Hızı: [Görsel 4'teki P hızı, QRS hızı, P:QRS oranı ve AV senkronizasyon durumu]
+• P Dalgası & PR Aralığı: ...
+• QRS Kompleksi (Süre, Aks, Kaçış Ritmi / Dal Bloğu / Pre-eksitasyon): ...
 • ST Segmenti, T Dalgası ve QTc: ...`;
 
   const models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
@@ -817,7 +816,7 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 
   for (const m of models) {
     try {
-      out.textContent = "Tam sayfa + ekstremite + prekordiyal yakın planlar inceleniyor...";
+      out.textContent = "EKG analiz ediliyor, lütfen bekleyin...";
       resultText = await requestGeminiMultiCrop(apiKey, m, prompt, imageBundle);
       break;
     } catch (e) {
