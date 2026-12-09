@@ -683,32 +683,44 @@ async function requestGeminiMultiCrop(apiKey, modelCfg, prompt, bundle) {
     };
   }
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelCfg.id}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+  const contentsPayload = [{
+    parts: [
+      { text: prompt },
+      { text: "GÖRSEL 1 (Tam 12-Derivasyon Genel Bakış):" },
+      { inline_data: { mime_type: "image/jpeg", data: bundle.full } },
+      { text: "GÖRSEL 2 (Sol Yarı Yakın Plan — Ekstremite Derivasyonları I, II, III, aVR, aVL, aVF):" },
+      { inline_data: { mime_type: "image/jpeg", data: bundle.leftHalf } },
+      { text: "GÖRSEL 3 (Sağ Yarı Yakın Plan — Prekordiyal Derivasyonlar V1–V6):" },
+      { inline_data: { mime_type: "image/jpeg", data: bundle.rightHalf } },
+      { text: "GÖRSEL 4 (Alt Ritim Şeridi Tam Genişlik Yakın Plan — Kesintisiz P-P ve R-R Takibi İçin):" },
+      { inline_data: { mime_type: "image/jpeg", data: bundle.bottomStrip } }
+    ]
+  }];
+
+  let res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelCfg.id}:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{
-        parts: [
-          { text: prompt },
-          { text: "GÖRSEL 1 (Tam 12-Derivasyon Genel Bakış):" },
-          { inline_data: { mime_type: "image/jpeg", data: bundle.full } },
-          { text: "GÖRSEL 2 (Sol Yarı Yakın Plan — Ekstremite Derivasyonları I, II, III, aVR, aVL, aVF):" },
-          { inline_data: { mime_type: "image/jpeg", data: bundle.leftHalf } },
-          { text: "GÖRSEL 3 (Sağ Yarı Yakın Plan — Prekordiyal Derivasyonlar V1–V6):" },
-          { inline_data: { mime_type: "image/jpeg", data: bundle.rightHalf } },
-          { text: "GÖRSEL 4 (Alt Ritim Şeridi Tam Genişlik Yakın Plan — Kesintisiz P-P ve R-R Takibi İçin):" },
-          { inline_data: { mime_type: "image/jpeg", data: bundle.bottomStrip } }
-        ]
-      }],
-      generationConfig
-    })
+    body: JSON.stringify({ contents: contentsPayload, generationConfig })
   });
-  const json = await res.json();
+  let json = await res.json();
+
+  // If a specific config field (e.g., mediaResolution or thinkingConfig) is unsupported on a model variant, retry cleanly with standard config
+  if (!res.ok && res.status === 400) {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelCfg.id}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: contentsPayload,
+        generationConfig: { temperature: 0.1, topP: 0.85 }
+      })
+    });
+    json = await res.json();
+  }
+
   if (!res.ok) {
     throw new Error((json.error && json.error.message) || `HTTP ${res.status}`);
   }
   const parts = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) || [];
-  // Filter out internal thought parts if returned, keeping only the final structured clinical report
   return parts
     .filter(p => !p.thought && typeof p.text === "string")
     .map(p => p.text)
@@ -978,12 +990,12 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 
   // Priority queue:
   // 1. gemini-2.5-pro (Highest spatial & electrophysiological reasoning accuracy)
-  // 2. gemini-2.5-flash with 4096 thinkingBudget (Fast fallback with deep step-by-step verification)
-  // 3. gemini-2.0-flash (High-availability fallback if 2.5 quota/load is saturated)
+  // 2. gemini-3.8-flash (Latest fast multimodal model recommended by Google API)
+  // 3. gemini-2.5-flash (Secondary fallback)
   const models = [
     { id: "gemini-2.5-pro", thinkingBudget: 4096 },
-    { id: "gemini-2.5-flash", thinkingBudget: 4096 },
-    { id: "gemini-2.0-flash", thinkingBudget: 0 }
+    { id: "gemini-3.8-flash", thinkingBudget: 4096 },
+    { id: "gemini-2.5-flash", thinkingBudget: 2048 }
   ];
 
   let resultText = "";
