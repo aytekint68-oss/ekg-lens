@@ -350,15 +350,6 @@
     color: var(--text-muted);
     gap: 6px;
   }
-  .quota-reset-link {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    text-decoration: underline;
-    font-size: 0.69rem;
-    cursor: pointer;
-    padding: 0;
-  }
 
   /* Primary Analyze CTA */
   .analyze-btn {
@@ -520,7 +511,6 @@
       </div>
       <div class="quota-sub">
         <span id="quotaDetailText">Ana model (3.8-flash): 20/20 • Yedek (3.5-flash/lite): ~500/500</span>
-        <button type="button" class="quota-reset-link" onclick="manualResetLocalQuota()">Sayacı sıfırla</button>
       </div>
     </div>
 
@@ -655,18 +645,6 @@ function markModelQuotaExhausted(apiKey, modelId) {
     entry.backupUsed = BACKUP_DAILY_LIMIT;
   }
   saveQuotaState(apiKey, entry);
-  updateQuotaUI();
-}
-
-function manualResetLocalQuota() {
-  const apiKey = document.getElementById("apiKeyInput").value.trim();
-  const { cycleId } = getQuotaCycleInfo();
-  saveQuotaState(apiKey, {
-    cycleId,
-    primaryUsed: 0,
-    backupUsed: 0,
-    exhaustedModels: []
-  });
   updateQuotaUI();
 }
 
