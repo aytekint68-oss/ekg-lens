@@ -460,13 +460,13 @@ Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenec
 </main>
 
 <script>
-// EKG Lens — Mobil EKG Analiz Asistanı v1.2 (3-Crop High-Res + Red-Flag Protocol)
+// EKG Lens — Mobil EKG Analiz Asistanı v1.2 (Pro-First + High-Res Vision + 4-Crop Protocol)
 // Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
 let autoEnhance = true;
 let suppressGrid = false;
-let imageBundle = null; // { full, leftHalf, rightHalf } base64 JPEGs
+let imageBundle = null; // { full, leftHalf, rightHalf, bottomStrip } base64 JPEGs
 
 const workCanvas = document.createElement("canvas");
 const cropCanvas = document.createElement("canvas");
@@ -546,7 +546,6 @@ function handleImageSelect(ev, isFromCamera = false) {
   if (!file) return;
   lastRawFile = file;
 
-  // Automatically save original camera capture to device gallery/downloads
   if (isFromCamera) {
     const ext = (file.name && file.name.includes(".")) ? file.name.split(".").pop() : "jpg";
     triggerFileDownload(file, buildTimestampFilename(ext));
@@ -614,7 +613,6 @@ function extractCropBase64(srcCanvas, sx, sy, sw, sh, targetMaxDim = 1400) {
 
 function renderPreview() {
   if (!currentImg) return;
-  // Preserve up to 2400px on full canvas so zoomed left/right crops retain crisp delta waves & P-QRS junctions
   const maxDim = 2400;
   let w = currentImg.width;
   let h = currentImg.height;
@@ -662,10 +660,6 @@ function renderPreview() {
 
   const cw = workCanvas.width;
   const ch = workCanvas.height;
-  // Build 3-image multi-region bundle:
-  // 1) Full 12-lead overview (capped at 1600px)
-  // 2) Left 56% close-up (Limb leads I, II, III, aVR, aVL, aVF with slight overlap)
-  // 3) Right 56% close-up (Precordial leads V1–V6 with slight overlap)
   const fullB64 = extractCropBase64(workCanvas, 0, 0, cw, ch, 1600);
   const halfW = Math.round(cw * 0.56);
   const leftB64 = extractCropBase64(workCanvas, 0, 0, halfW, ch, 1400);
@@ -676,8 +670,20 @@ function renderPreview() {
   imageBundle = { full: fullB64, leftHalf: leftB64, rightHalf: rightB64, bottomStrip: bottomStripB64 };
 }
 
-async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+async function requestGeminiMultiCrop(apiKey, modelCfg, prompt, bundle) {
+  const generationConfig = {
+    temperature: 0.1,
+    topP: 0.85,
+    mediaResolution: "MEDIA_RESOLUTION_HIGH"
+  };
+
+  if (modelCfg.thinkingBudget) {
+    generationConfig.thinkingConfig = {
+      thinkingBudget: modelCfg.thinkingBudget
+    };
+  }
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelCfg.id}:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -694,19 +700,19 @@ async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
           { inline_data: { mime_type: "image/jpeg", data: bundle.bottomStrip } }
         ]
       }],
-      generationConfig: {
-        temperature: 0.1,
-        topP: 0.85
-      }
+      generationConfig
     })
   });
   const json = await res.json();
   if (!res.ok) {
     throw new Error((json.error && json.error.message) || `HTTP ${res.status}`);
   }
-  return (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts)
-    ? json.candidates[0].content.parts.map(p => p.text || "").join("")
-    : "";
+  const parts = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) || [];
+  // Filter out internal thought parts if returned, keeping only the final structured clinical report
+  return parts
+    .filter(p => !p.thought && typeof p.text === "string")
+    .map(p => p.text)
+    .join("");
 }
 
 
@@ -721,7 +727,6 @@ let wakeLockSentinel = null;
 let pendingHiddenChime = false;
 let swRegistration = null;
 
-// Programmatically synthesize a real PCM WAV Blob so HTML5 <audio> plays natively on lock screen
 function createWavBlobUrl(durationSec, tones) {
   const sampleRate = 22050;
   const numSamples = Math.floor(sampleRate * durationSec);
@@ -736,8 +741,8 @@ function createWavBlobUrl(durationSec, tones) {
   writeStr(8, "WAVE");
   writeStr(12, "fmt ");
   view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // Mono
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * 2, true);
   view.setUint16(32, 2, true);
@@ -764,11 +769,9 @@ function createWavBlobUrl(durationSec, tones) {
 
 function ensureAudioAssets() {
   if (!silentWavUrl) {
-    // Near-silent 1-second keep-alive WAV so mobile OS keeps audio session active while screen locks
     silentWavUrl = createWavBlobUrl(1.0, [{ start: 0, end: 1.0, freq: 180, amp: 0.0005 }]);
   }
   if (!chimeWavUrl) {
-    // Clear 3-note medical monitor chime (D5 -> F#5 -> A5, repeated twice for lock screen audibility)
     chimeWavUrl = createWavBlobUrl(1.35, [
       { start: 0.00, end: 0.22, freq: 587.33, amp: 0.65 },
       { start: 0.22, end: 0.44, freq: 739.99, amp: 0.70 },
@@ -817,7 +820,6 @@ function startBackgroundAudioKeepAlive() {
     const p = bgKeepAliveAudio.play();
     if (p && p.catch) p.catch(() => {});
 
-    // Set MediaSession metadata so lock screen shows active ECG analysis status
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: "EKG Analizi Devam Ediyor...",
@@ -854,7 +856,6 @@ function playCompletionChime(isSuccess = true) {
     }
   } catch (e) {}
 
-  // 1. Play loud chime through the unlocked HTML5 <audio> element (works even when screen is locked)
   try {
     ensureAudioAssets();
     bgKeepAliveAudio.loop = false;
@@ -873,7 +874,6 @@ function playCompletionChime(isSuccess = true) {
     }
   } catch (e) {}
 
-  // 2. Trigger OS-level Lock Screen Notification (delivers native system sound + vibration on locked phone)
   sendLockScreenSystemNotification(
     isSuccess ? "🩺 EKG Analizi Tamamlandı" : "⚠️ EKG Analizi Tamamlanamadı",
     isSuccess
@@ -881,7 +881,6 @@ function playCompletionChime(isSuccess = true) {
       : "Sunucu yoğunluğu nedeniyle analiz tamamlanamadı. Tekrar deneyin."
   );
 
-  // 3. If screen was locked/hidden, also replay chime the instant the user unlocks/returns to the tab
   if (document.hidden) {
     pendingHiddenChime = true;
   }
@@ -977,7 +976,15 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 • QRS Kompleksi (Süre, Aks, Kaçış Ritmi / Dal Bloğu / Pre-eksitasyon): ...
 • ST Segmenti, T Dalgası ve QTc: ...`;
 
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
+  // Priority queue:
+  // 1. gemini-2.5-pro (Highest spatial & electrophysiological reasoning accuracy)
+  // 2. gemini-2.5-flash with 4096 thinkingBudget (Fast fallback with deep step-by-step verification)
+  // 3. gemini-2.0-flash (High-availability fallback if 2.5 quota/load is saturated)
+  const models = [
+    { id: "gemini-2.5-pro", thinkingBudget: 4096 },
+    { id: "gemini-2.5-flash", thinkingBudget: 4096 },
+    { id: "gemini-2.0-flash", thinkingBudget: 0 }
+  ];
 
   let resultText = "";
   let errMsg = "";
@@ -986,13 +993,13 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
     try {
       out.textContent = "EKG analiz ediliyor, lütfen bekleyin...";
       resultText = await requestGeminiMultiCrop(apiKey, m, prompt, imageBundle);
-      break;
+      if (resultText && resultText.trim()) break;
     } catch (e) {
       errMsg = e.message;
     }
   }
 
-  if (resultText) {
+  if (resultText && resultText.trim()) {
     out.textContent = resultText.trim();
     playCompletionChime(true);
   } else {
