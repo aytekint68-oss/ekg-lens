@@ -2,456 +2,336 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#090d16" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="EKG Lens" />
-<title>EKG Lens — Mobil EKG Görsel Analiz & Dijital Kumpas v1.0 | Aytekin Topçu</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090d16' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)' fill-opacity='0.24' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090d16'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23059669' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EKG%20Lens%20-%20Mobil%20EKG%20Analiz%22%2C%22short_name%22%3A%22EKG%20Lens%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d16%22%2C%22theme_color%22%3A%22%23090d16%22%7D" />
+<title>EKG Lens — Mobil EKG Analiz Asistanı v1.0 | Aytekin Topçu</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)' fill-opacity='0.24' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23059669' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EKG%20Lens%20-%20Mobil%20EKG%20Analiz%22%2C%22short_name%22%3A%22EKG%20Lens%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
 <style>
   :root {
-    --bg-main: #090d16;
-    --bg-panel: #101726;
-    --bg-card: #162033;
-    --border: #24324d;
-    --text-main: #f1f5f9;
+    --bg-main: #0b1120;
+    --bg-surface: #131c31;
+    --bg-elevated: #1b2640;
+    --border: #2a3958;
+    --text-main: #f8fafc;
+    --text-soft: #cbd5e1;
     --text-muted: #94a3b8;
     --accent: #38bdf8;
     --green: #22c55e;
     --amber: #f59e0b;
     --red: #ef4444;
-    --purple: #a855f7;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    height: 100dvh;
-    width: 100%;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
     background: var(--bg-main);
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    line-height: 1.5;
   }
 
   /* Header */
   header {
-    background: var(--bg-panel);
+    background: var(--bg-surface);
     border-bottom: 1px solid var(--border);
-    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
   }
   .brand h1 {
-    font-size: 1.02rem;
+    font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: 0.2px;
   }
-  .badge {
+  .version-tag {
     background: rgba(34, 197, 94, 0.16);
     color: #86efac;
     border: 1px solid rgba(34, 197, 94, 0.4);
-    font-size: 0.68rem;
-    padding: 2px 7px;
+    font-size: 0.72rem;
+    padding: 2px 8px;
     border-radius: 999px;
     font-weight: 700;
   }
-  .sub-credit {
-    font-size: 0.69rem;
+  .author {
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
   .sim-link {
-    background: rgba(56, 189, 248, 0.14);
+    background: var(--bg-elevated);
     color: var(--accent);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    border: 1px solid rgba(56, 189, 248, 0.45);
     text-decoration: none;
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 6px 10px;
-    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 9px 13px;
+    border-radius: 10px;
     white-space: nowrap;
   }
 
-  /* Main App Container */
-  .app-shell {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    max-width: 720px;
+  /* Main Container */
+  main {
     width: 100%;
+    max-width: 640px;
     margin: 0 auto;
-  }
-
-  /* View Panes */
-  .view-pane {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 12px;
-    gap: 11px;
-  }
-  .view-pane.active {
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
     display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
   }
 
-  /* Capture Hero Card */
-  .capture-hero {
-    background: linear-gradient(160deg, #101726 0%, #16233b 100%);
+  /* Clean Card */
+  .card {
+    background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 20px 16px;
-    text-align: center;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    margin-top: 6px;
   }
-  .capture-hero h2 {
-    font-size: 1.15rem;
-    font-weight: 800;
+  .step-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-title h2 {
+    font-size: 1.02rem;
+    font-weight: 700;
     color: #fff;
   }
-  .capture-hero p {
-    font-size: 0.83rem;
-    color: var(--text-muted);
-    line-height: 1.45;
+  .step-num {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 8px;
   }
-  .capture-actions {
+
+  /* Camera & Gallery Buttons */
+  .capture-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 12px;
   }
-  .big-action-btn {
+  .action-tile {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 16px 10px;
-    border-radius: 13px;
-    font-size: 0.88rem;
+    gap: 8px;
+    padding: 18px 12px;
+    border-radius: 14px;
+    font-size: 0.96rem;
     font-weight: 700;
     cursor: pointer;
     border: 1px solid var(--border);
-    background: var(--bg-card);
+    background: var(--bg-elevated);
     color: #fff;
-    min-height: 86px;
+    min-height: 96px;
+    text-align: center;
   }
-  .big-action-btn.camera {
+  .action-tile.primary {
     background: linear-gradient(135deg, #059669, #0284c7);
     border: none;
     box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
   }
-  .big-action-btn .ico {
-    font-size: 1.65rem;
-  }
-  .sample-btn {
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px dashed rgba(56, 189, 248, 0.45);
-    color: var(--accent);
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.81rem;
-    font-weight: 600;
-    cursor: pointer;
+  .action-tile .ico {
+    font-size: 1.8rem;
+    line-height: 1;
   }
 
-  /* Feature Info Cards on Home */
-  .feature-list {
-    display: flex;
+  /* Image Preview Box */
+  .preview-wrap {
+    display: none;
     flex-direction: column;
+    gap: 10px;
+  }
+  .preview-wrap.has-image {
+    display: flex;
+  }
+  .preview-frame {
+    background: #060a14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 300px;
+  }
+  #previewCanvas {
+    max-width: 100%;
+    max-height: 298px;
+    width: auto;
+    height: auto;
+    display: block;
+  }
+  .image-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
   }
-  .feat-item {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 11px 13px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-  }
-  .feat-item .f-ico { font-size: 1.25rem; }
-  .feat-item h4 { font-size: 0.84rem; color: #fff; margin-bottom: 2px; }
-  .feat-item p { font-size: 0.77rem; color: var(--text-muted); line-height: 1.4; }
-
-  /* Studio Canvas Stage */
-  .studio-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .mini-capture-group {
-    display: flex;
-    gap: 6px;
-  }
-  .pill-btn {
-    background: var(--bg-card);
+  .tool-btn {
+    background: var(--bg-elevated);
     color: var(--text-main);
     border: 1px solid var(--border);
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 0.78rem;
+    border-radius: 10px;
+    padding: 11px 8px;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    min-height: 44px;
   }
-  .pill-btn.active {
+  .tool-btn.active {
     background: rgba(56, 189, 248, 0.22);
     border-color: var(--accent);
     color: #fff;
   }
-  .pill-btn.amber.active {
-    background: rgba(245, 158, 11, 0.22);
-    border-color: var(--amber);
-    color: #fde68a;
-  }
 
-  .canvas-stage {
-    position: relative;
-    width: 100%;
-    height: 42dvh;
-    min-height: 245px;
-    background: #04070d;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    touch-action: none;
-    flex-shrink: 0;
-  }
-  #ecgPhotoCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    touch-action: none;
-  }
-  .zoom-controls {
-    position: absolute;
-    bottom: 8px;
-    right: 8px;
+  /* Form Controls (Large & Readable) */
+  .field-group {
     display: flex;
-    gap: 5px;
-    z-index: 5;
-  }
-  .zoom-controls button {
-    background: rgba(16, 23, 38, 0.9);
-    border: 1px solid var(--border);
-    color: #fff;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .calib-banner {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(9, 13, 22, 0.88);
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    color: #fcd34d;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.71rem;
-    font-weight: 600;
-    pointer-events: none;
-  }
-
-  /* Tool Grid */
-  .tool-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .tool-grid button {
-    padding: 8px 4px;
-    font-size: 0.74rem;
-    justify-content: center;
-    text-align: center;
     flex-direction: column;
-    gap: 2px;
-    min-height: 46px;
-  }
-
-  /* Calib Preset Bar */
-  .calib-row {
-    display: flex;
     gap: 6px;
+  }
+  .field-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    display: flex;
+    justify-content: space-between;
     align-items: center;
   }
-  .calib-row select {
-    flex: 1;
-    background: var(--bg-panel);
-    color: var(--text-main);
-    border: 1px solid var(--border);
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 0.79rem;
-  }
-
-  /* Live Readout Strip */
-  .readout-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-  }
-  .readout-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    text-align: center;
-  }
-  .readout-card span {
-    display: block;
-    font-size: 0.67rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .readout-card strong {
-    display: block;
-    font-size: 1.08rem;
-    font-weight: 800;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Saved Intervals Log */
-  .interval-save-bar {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .save-slot-btn {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 4px;
-    color: var(--text-main);
-    font-size: 0.72rem;
-    cursor: pointer;
-    text-align: center;
-  }
-  .save-slot-btn strong {
-    display: block;
+  .key-link {
     color: var(--accent);
-    font-size: 0.80rem;
-    margin-top: 2px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
   }
-
-  /* AI Panel */
-  .card-box {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+  .input-row {
     display: flex;
-    flex-direction: column;
-    gap: 9px;
+    gap: 8px;
   }
-  .card-box h3 {
-    font-size: 0.85rem;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .api-row {
-    display: flex;
-    gap: 6px;
-  }
-  .api-row input {
-    flex: 1;
+  input[type="password"],
+  input[type="text"],
+  select {
+    width: 100%;
     background: var(--bg-main);
     border: 1px solid var(--border);
     color: #fff;
-    padding: 9px 10px;
-    border-radius: 8px;
-    font-size: 0.82rem;
+    padding: 12px 13px;
+    border-radius: 11px;
+    font-size: 0.95rem;
+    min-height: 48px;
+    outline: none;
   }
-  .ai-run-btn {
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    border: none;
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+  .save-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
     color: #fff;
+    padding: 0 16px;
+    border-radius: 11px;
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-  }
-  .ai-run-btn:disabled { opacity: 0.6; }
-  .ai-output {
-    background: var(--bg-main);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 0.84rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    min-height: 160px;
-  }
-  .sim-match-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: rgba(34, 197, 94, 0.2);
-    border: 1px solid rgba(34, 197, 94, 0.55);
-    color: #bbf7d0;
-    text-decoration: none;
-    padding: 9px 12px;
-    border-radius: 9px;
-    font-size: 0.82rem;
-    font-weight: 700;
+    min-height: 48px;
+    white-space: nowrap;
   }
 
-  /* Bottom Navigation Bar */
-  nav.bottom-nav {
-    background: var(--bg-panel);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .nav-btn {
-    background: transparent;
+  /* Primary Analyze CTA */
+  .analyze-btn {
+    width: 100%;
+    min-height: 54px;
     border: none;
-    color: var(--text-muted);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-size: 1.02rem;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+  }
+  .analyze-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  /* Report Box */
+  .report-header {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 6px 4px;
-    border-radius: 10px;
-    font-size: 0.74rem;
+    gap: 8px;
+  }
+  .copy-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
+    min-height: 38px;
   }
-  .nav-btn .n-ico { font-size: 1.2rem; }
-  .nav-btn.active {
-    background: rgba(56, 189, 248, 0.16);
-    color: var(--accent);
+  .report-body {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: #f1f5f9;
+    white-space: pre-wrap;
+    min-height: 150px;
+  }
+  .sim-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    color: #bbf7d0;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .disclaimer {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
   }
 </style>
 </head>
@@ -459,333 +339,151 @@
 
 <header>
   <div class="brand">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.3">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4">
       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
     </svg>
     <div>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <div style="display:flex;align-items:center;gap:7px;">
         <h1>EKG Lens</h1>
-        <span class="badge">Mobil v1.0</span>
+        <span class="version-tag">v1.0</span>
       </div>
-      <div class="sub-credit">Hazırlayan: <strong style="color:#e2e8f0;">Aytekin Topçu</strong></div>
+      <div class="author">Hazırlayan: <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
     </div>
   </div>
   <a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-link">
-    📈 EKG Simülatörü ↗
+    EKG Simülatörü ↗
   </a>
 </header>
 
-<div class="app-shell">
+<main>
 
-  <!-- 1. GİRİŞ / KAMERA & GALERİ EKRANI -->
-  <section class="view-pane active" id="viewHome">
-    <div class="capture-hero">
-      <h2>Mobil EKG Görsel Analiz & Dijital Kumpas</h2>
-      <p>Acil servis, yoğun bakım veya poliklinikte çektiğiniz EKG fotoğrafı üzerinde milimetrik kumpas ölçümü yapın, ızgarayı temizleyin ve isteğe bağlı yapay zeka ön değerlendirmesi alın.</p>
-
-      <div class="capture-actions">
-        <label class="big-action-btn camera">
-          <span class="ico">📸</span>
-          <span>Kamerayla Çek</span>
-          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="loadECGFile(event)" />
-        </label>
-        <label class="big-action-btn">
-          <span class="ico">🖼️</span>
-          <span>Galeriden Seç</span>
-          <input type="file" accept="image/*" style="display:none;" onchange="loadECGFile(event)" />
-        </label>
-      </div>
-
-      <button class="sample-btn" onclick="loadSampleECG()">🧪 Örnek İskemik EKG ile Hemen Dene</button>
+  <!-- ADIM 1: EKG GÖRSELİ SEÇ -->
+  <section class="card">
+    <div class="step-title">
+      <h2>1. EKG Fotoğrafı Yükle</h2>
+      <span class="step-num">Adım 1 / 2</span>
     </div>
 
-    <div class="feature-list">
-      <div class="feat-item">
-        <span class="f-ico">📏</span>
-        <div>
-          <h4>Çevrimdışı Kalibrasyonlu Dijital Kumpas</h4>
-          <p>İnternet veya API anahtarı olmadan kağıt üzerindeki 1, 2 veya 5 büyük kareyi referans alarak R-R (Kalp Hızı), PR, QRS, QT ve QTc (Bazett) değerlerini milisaniye hassasiyetinde ölçer.</p>
-        </div>
+    <div class="capture-grid">
+      <label class="action-tile primary">
+        <span class="ico">📸</span>
+        <span>Kamerayla Çek</span>
+        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event)" />
+      </label>
+      <label class="action-tile">
+        <span class="ico">🖼️</span>
+        <span>Galeriden Seç</span>
+        <input type="file" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+      </label>
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <div class="preview-frame">
+        <canvas id="previewCanvas"></canvas>
       </div>
-      <div class="feat-item">
-        <span class="f-ico">🪄</span>
-        <div>
-          <h4>Izgara Bastırma & Yakınlaştırma Stüdyosu</h4>
-          <p>Pembe/kırmızı EKG kağıdı ızgarasını tek dokunuşla filtreleyerek siyah traseyi netleştirir; 90° döndürme ve yakınlaştırma ile küçük dalgaları görünür kılar.</p>
-        </div>
-      </div>
-      <div class="feat-item">
-        <span class="f-ico">🤖</span>
-        <div>
-          <h4>İsteğe Bağlı Gemini Vision AI Konsültasyonu</h4>
-          <p>Kendi ücretsiz Google AI Studio anahtarınızı ekleyerek 7 adımlı sistematik elektrofizyoloji raporu oluşturabilir ve ilgili ritmi ana simülatörde açabilirsiniz.</p>
-        </div>
+      <div class="image-tools">
+        <button type="button" class="tool-btn" onclick="rotateImage90()">↻ 90° Döndür</button>
+        <button type="button" class="tool-btn" id="btnFilterGrid" onclick="toggleGridFilter()">🪄 Izgarayı Sil</button>
+        <button type="button" class="tool-btn" onclick="clearSelectedImage()">✕ Temizle</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. DİJİTAL KUMPAS & ÖLÇÜM STÜDYOSU -->
-  <section class="view-pane" id="viewCaliper">
-    <div class="studio-topbar">
-      <div class="mini-capture-group">
-        <label class="pill-btn">
-          📸 Yeni Çek
-          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="loadECGFile(event)" />
-        </label>
-        <label class="pill-btn">
-          🖼️ Galeri
-          <input type="file" accept="image/*" style="display:none;" onchange="loadECGFile(event)" />
-        </label>
-      </div>
-      <button class="pill-btn" style="border-color:rgba(168,85,247,0.5);color:#e9d5ff;" onclick="switchView('ai')">✨ AI Yorumla →</button>
+  <!-- ADIM 2: AI ANALİZ AYARI & ÇALIŞTIR -->
+  <section class="card">
+    <div class="step-title">
+      <h2>2. Yapay Zeka Analizi</h2>
+      <span class="step-num">Adım 2 / 2</span>
     </div>
 
-    <div class="canvas-stage" id="canvasStage">
-      <div class="calib-banner" id="calibBanner">Sarı: Kalibrasyon • Mavi: Ölçüm Kumpası</div>
-      <canvas id="ecgPhotoCanvas"></canvas>
-      <div class="zoom-controls">
-        <button type="button" onclick="adjustZoom(-0.35)" title="Uzaklaştır">−</button>
-        <button type="button" onclick="resetViewTransform()" title="Sıfırla">⟲</button>
-        <button type="button" onclick="adjustZoom(0.35)" title="Yakınlaştır">+</button>
-      </div>
-    </div>
-
-    <div class="tool-grid">
-      <button type="button" class="pill-btn amber active" id="btnModeCalib" onclick="setActiveHandleMode('calib')">
-        <span>🟡 Kalibre Et</span>
-      </button>
-      <button type="button" class="pill-btn" id="btnModeMeasure" onclick="setActiveHandleMode('measure')">
-        <span>🔵 Kumpas Ölç</span>
-      </button>
-      <button type="button" class="pill-btn" id="btnGridClean" onclick="toggleGridClean()">
-        <span>🪄 Izgara Sil</span>
-      </button>
-      <button type="button" class="pill-btn" onclick="rotate90()">
-        <span>↻ 90° Döndür</span>
-      </button>
-    </div>
-
-    <div class="calib-row">
-      <select id="calibRefMs" onchange="recalcReadouts()">
-        <option value="200">Kalibrasyon: 1 Büyük Kare (200 ms @ 25 mm/sn)</option>
-        <option value="400">Kalibrasyon: 2 Büyük Kare (400 ms)</option>
-        <option value="1000" selected>Kalibrasyon: 5 Büyük Kare (1000 ms / 1 sn)</option>
-        <option value="100">Hız 50 mm/sn: 1 Büyük Kare (100 ms)</option>
-      </select>
-    </div>
-
-    <div class="readout-grid">
-      <div class="readout-card">
-        <span>Süre (Δt)</span>
-        <strong id="outMs" style="color:var(--green);">— ms</strong>
-      </div>
-      <div class="readout-card">
-        <span>Eşdeğer Hız</span>
-        <strong id="outBpm" style="color:var(--amber);">— /dk</strong>
-      </div>
-      <div class="readout-card">
-        <span>Voltaj (ΔV)</span>
-        <strong id="outMv" style="color:var(--accent);">— mV</strong>
-      </div>
-    </div>
-
-    <!-- Ölçülen Değerleri Kaydetme Slotları (R-R, PR, QRS, QT + Otomatik QTc) -->
-    <div style="font-size:0.73rem;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;">
-      <span>Ölçümü kaydetmek için dokunun:</span>
-      <span id="outQtcBadge" style="color:#86efac;font-weight:700;">QTc (Bazett): — ms</span>
-    </div>
-    <div class="interval-save-bar">
-      <button type="button" class="save-slot-btn" onclick="saveSlot('rr')">R-R Kaydet<strong id="slotRR">—</strong></button>
-      <button type="button" class="save-slot-btn" onclick="saveSlot('pr')">PR Kaydet<strong id="slotPR">—</strong></button>
-      <button type="button" class="save-slot-btn" onclick="saveSlot('qrs')">QRS Kaydet<strong id="slotQRS">—</strong></button>
-      <button type="button" class="save-slot-btn" onclick="saveSlot('qt')">QT Kaydet<strong id="slotQT">—</strong></button>
-    </div>
-  </section>
-
-  <!-- 3. YAPAY ZEKA (GEMINI VISION) KONSÜLTASYON EKRANI -->
-  <section class="view-pane" id="viewAi">
-    <div class="card-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-        <h3>Gemini Vision Klinik Yorum</h3>
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;color:var(--accent);text-decoration:none;border:1px solid rgba(56,189,248,0.4);padding:3px 8px;border-radius:6px;font-weight:600;">
+    <div class="field-group">
+      <div class="field-label">
+        <span>Gemini API Anahtarı</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="key-link">
           🔑 Ücretsiz Anahtar Al ↗
         </a>
       </div>
-      <p style="font-size:0.77rem;color:var(--text-muted);line-height:1.45;">
-        Google AI Studio üzerinden alacağınız ücretsiz <code>AIza...</code> anahtarı yalnızca telefonunuzun tarayıcısında saklanır. Yoğunluk durumunda yedek modellere otomatik geçiş yapılır.
-      </p>
-      <div class="api-row">
-        <input type="password" id="apiKeyField" placeholder="Gemini API Anahtarı (AIza...)" onchange="persistApiKey()" />
-        <button type="button" class="pill-btn" onclick="persistApiKey()">Kaydet</button>
+      <div class="input-row">
+        <input type="password" id="apiKeyInput" placeholder="AIza... anahtarınızı yapıştırın" onchange="saveKey()" />
+        <button type="button" class="save-btn" onclick="saveKey(true)">Kaydet</button>
       </div>
-      <select id="modelPicker" style="background:var(--bg-main);color:#fff;border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:0.8rem;">
-        <option value="auto" selected>Otomatik Akıllı Seçim (Önerilen • Yedekli)</option>
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (En Yüksek Ücretsiz Kota)</option>
-        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Dengeli Görsel Analiz)</option>
-        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Klasik Görsel)</option>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="modelSelect">Analiz Modeli</label>
+      <select id="modelSelect">
+        <option value="auto" selected>Otomatik Akıllı Seçim (Önerilen)</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Hızlı & Yüksek Kota)</option>
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Detaylı Görsel)</option>
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Standart)</option>
       </select>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-        <label class="pill-btn" style="justify-content:center;padding:10px;">
-          📸 Çek & Yorumla
-          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="loadECGFile(event, true)" />
-        </label>
-        <label class="pill-btn" style="justify-content:center;padding:10px;">
-          🖼️ Seç & Yorumla
-          <input type="file" accept="image/*" style="display:none;" onchange="loadECGFile(event, true)" />
-        </label>
-      </div>
-
-      <button type="button" class="ai-run-btn" id="btnTriggerAi" onclick="analyzeCurrentWithAI()">✨ Mevcut EKG Görselini Yorumla</button>
     </div>
 
-    <div class="card-box" style="flex:1;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Klinik Rapor & Ölçüm Özeti</h3>
-        <button type="button" class="pill-btn" style="padding:4px 8px;font-size:0.72rem;" onclick="copyAiReport()">📋 Kopyala</button>
-      </div>
-      <div id="simRedirectContainer"></div>
-      <div class="ai-output" id="aiResultBox">Henüz yapay zeka analizi çalıştırılmadı.
-
-1. Önce "Kumpas" sekmesinde R-R, PR, QRS ve QT aralıklarınızı ölçüp kaydederseniz, yapay zeka bu milimetrik ölçümlerinizi de dikkate alarak yorum üretir.
-2. Ardından "✨ Mevcut EKG Görselini Yorumla" butonuna dokunun.</div>
-      <div style="font-size:0.71rem;color:var(--text-muted);line-height:1.4;">
-        ⚠️ Tıbbi Sorumluluk Reddi: Bu uygulama hekimler ve sağlık profesyonelleri için eğitim ve karar destek amaçlı geliştirilmiştir; kesin tanı ve tedavi kararı klinik değerlendirmeye dayanmalıdır.
-      </div>
-    </div>
+    <button type="button" class="analyze-btn" id="btnAnalyze" onclick="startAiAnalysis()">
+      ✨ EKG Görselini Yorumla
+    </button>
   </section>
 
-</div>
+  <!-- SONUÇ RAPORU -->
+  <section class="card">
+    <div class="report-header">
+      <h2 style="font-size:1.02rem;font-weight:700;">Klinik Analiz Raporu</h2>
+      <button type="button" class="copy-btn" onclick="copyReportText()">📋 Raporu Kopyala</button>
+    </div>
 
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" id="navHome" onclick="switchView('home')">
-    <span class="n-ico">📷</span>
-    <span>Fotoğraf Çek</span>
-  </button>
-  <button type="button" class="nav-btn" id="navCaliper" onclick="switchView('caliper')">
-    <span class="n-ico">📏</span>
-    <span>Kumpas & Ölçüm</span>
-  </button>
-  <button type="button" class="nav-btn" id="navAi" onclick="switchView('ai')">
-    <span class="n-ico">✨</span>
-    <span>AI Yorum</span>
-  </button>
-</nav>
+    <div id="simLinkSlot"></div>
+
+    <div class="report-body" id="reportOutput">EKG fotoğrafını çektikten veya galeriden seçtikten sonra "✨ EKG Görselini Yorumla" butonuna dokunun.
+
+Rapor burada sade ve okunaklı başlıklar halinde görüntülenecektir.</div>
+
+    <p class="disclaimer">
+      ⚠️ Eğitim ve klinik karar destek amaçlıdır; kesin tanı ve tedavi kararı hekim değerlendirmesine dayanmalıdır.
+    </p>
+  </section>
+
+</main>
 
 <script>
-// ==========================================
-// EKG LENS — MOBILE ECG VISUAL ANALYZER v1.0
+// EKG Lens — Sade Mobil EKG Analiz Uygulaması v1.0
 // Hazırlayan ve Geliştiren: Aytekin Topçu
-// ==========================================
-let loadedImg = null;
-let imgRotation = 0;
-let gridCleanActive = false;
-let activeHandleMode = "calib"; // "calib" | "measure"
+let currentImg = null;
+let rotationDeg = 0;
+let suppressGrid = false;
+let preparedJpegDataUrl = null;
 
-// Normalized image coordinates [0..1]
-let calA = { x: 0.20, y: 0.78 };
-let calB = { x: 0.50, y: 0.78 };
-let meaA = { x: 0.34, y: 0.46 };
-let meaB = { x: 0.56, y: 0.46 };
-let activeDragHandle = null;
+const workCanvas = document.createElement("canvas");
+const previewCanvas = document.getElementById("previewCanvas");
+const pCtx = previewCanvas.getContext("2d");
 
-// Viewport Zoom & Pan state
-let viewScale = 1.0;
-let viewPanX = 0;
-let viewPanY = 0;
-let isPanning = false;
-let panStart = { x: 0, y: 0 };
+(function init() {
+  const saved = localStorage.getItem("ekg_lens_gemini_key") || localStorage.getItem("ekg_sim_gemini_key") || "";
+  document.getElementById("apiKeyInput").value = saved;
+})();
 
-// Saved Caliper Slots
-let savedSlots = { rr: null, pr: null, qrs: null, qt: null };
-let exportBase64Jpeg = null;
-
-const offCanvas = document.createElement("canvas");
-const mainCanvas = document.getElementById("ecgPhotoCanvas");
-const mCtx = mainCanvas.getContext("2d");
-
-function initApp() {
-  const k = localStorage.getItem("ekg_lens_gemini_key") || localStorage.getItem("ekg_sim_gemini_key") || "";
-  document.getElementById("apiKeyField").value = k;
-  window.addEventListener("resize", renderStudioCanvas);
-  setupTouchAndMouse();
-}
-
-function persistApiKey() {
-  const v = document.getElementById("apiKeyField").value.trim();
-  if (v) localStorage.setItem("ekg_lens_gemini_key", v);
-  else localStorage.removeItem("ekg_lens_gemini_key");
-}
-
-function switchView(viewName) {
-  ["home", "caliper", "ai"].forEach(v => {
-    const cap = v.charAt(0).toUpperCase() + v.slice(1);
-    document.getElementById("view" + cap).classList.toggle("active", v === viewName);
-    document.getElementById("nav" + cap).classList.toggle("active", v === viewName);
-  });
-  if (viewName === "caliper") {
-    setTimeout(renderStudioCanvas, 30);
+function saveKey(showToast = false) {
+  const val = document.getElementById("apiKeyInput").value.trim();
+  if (val) {
+    localStorage.setItem("ekg_lens_gemini_key", val);
+    if (showToast) alert("API anahtarı tarayıcınıza kaydedildi.");
+  } else {
+    localStorage.removeItem("ekg_lens_gemini_key");
   }
 }
 
-function setActiveHandleMode(mode) {
-  activeHandleMode = mode;
-  document.getElementById("btnModeCalib").classList.toggle("active", mode === "calib");
-  document.getElementById("btnModeMeasure").classList.toggle("active", mode === "measure");
-  renderStudioCanvas();
-}
-
-function toggleGridClean() {
-  gridCleanActive = !gridCleanActive;
-  document.getElementById("btnGridClean").classList.toggle("active", gridCleanActive);
-  rebuildOffscreenBuffer();
-  renderStudioCanvas();
-}
-
-function rotate90() {
-  if (!loadedImg) return;
-  imgRotation = (imgRotation + 90) % 360;
-  resetViewTransform();
-  rebuildOffscreenBuffer();
-  renderStudioCanvas();
-}
-
-function adjustZoom(delta) {
-  viewScale = Math.max(1.0, Math.min(4.5, viewScale + delta));
-  if (viewScale === 1.0) { viewPanX = 0; viewPanY = 0; }
-  renderStudioCanvas();
-}
-
-function resetViewTransform() {
-  viewScale = 1.0;
-  viewPanX = 0;
-  viewPanY = 0;
-  renderStudioCanvas();
-}
-
-function loadECGFile(ev, autoAi = false) {
+function handleImageSelect(ev) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      loadedImg = img;
-      imgRotation = 0;
-      savedSlots = { rr: null, pr: null, qrs: null, qt: null };
-      updateSlotUI();
-      calA = { x: 0.18, y: 0.80 };
-      calB = { x: 0.48, y: 0.80 };
-      meaA = { x: 0.34, y: 0.46 };
-      meaB = { x: 0.56, y: 0.46 };
-      resetViewTransform();
-      rebuildOffscreenBuffer();
-      if (autoAi) {
-        switchView("ai");
-        analyzeCurrentWithAI();
-      } else {
-        switchView("caliper");
-      }
+      currentImg = img;
+      rotationDeg = 0;
+      suppressGrid = false;
+      document.getElementById("btnFilterGrid").classList.remove("active");
+      document.getElementById("previewWrap").classList.add("has-image");
+      renderPreview();
     };
     img.src = e.target.result;
   };
@@ -793,440 +491,167 @@ function loadECGFile(ev, autoAi = false) {
   ev.target.value = "";
 }
 
-// Generate a synthetic high-resolution ischemic ECG paper sample so users can test offline immediately
-function loadSampleECG() {
-  const sCan = document.createElement("canvas");
-  sCan.width = 1200;
-  sCan.height = 600;
-  const sCtx = sCan.getContext("2d");
-
-  // Pink ECG paper background + 1mm & 5mm grid (40 px = 1 large square = 200 ms)
-  sCtx.fillStyle = "#fff5f5";
-  sCtx.fillRect(0, 0, 1200, 600);
-  const mm = 8; // 5mm = 40px
-  sCtx.strokeStyle = "rgba(239, 68, 68, 0.22)";
-  sCtx.lineWidth = 1;
-  sCtx.beginPath();
-  for (let x = 0; x <= 1200; x += mm) { sCtx.moveTo(x, 0); sCtx.lineTo(x, 600); }
-  for (let y = 0; y <= 600; y += mm) { sCtx.moveTo(0, y); sCtx.lineTo(1200, y); }
-  sCtx.stroke();
-
-  sCtx.strokeStyle = "rgba(220, 38, 38, 0.48)";
-  sCtx.lineWidth = 1.5;
-  sCtx.beginPath();
-  for (let x = 0; x <= 1200; x += mm * 5) { sCtx.moveTo(x, 0); sCtx.lineTo(x, 600); }
-  for (let y = 0; y <= 600; y += mm * 5) { sCtx.moveTo(0, y); sCtx.lineTo(1200, y); }
-  sCtx.stroke();
-
-  // Draw Lead II & V3 rhythm strips with Inferior/Anterior STEMI elevation
-  function drawStrip(yBase, label, stElev) {
-    sCtx.fillStyle = "#991b1b";
-    sCtx.font = "bold 20px sans-serif";
-    sCtx.fillText(label, 24, yBase - 65);
-    sCtx.strokeStyle = "#0f172a";
-    sCtx.lineWidth = 3.2;
-    sCtx.beginPath();
-    const rrPx = 160; // 4 large squares = 800 ms = 75 bpm
-    for (let x = 20; x < 1180; x++) {
-      const t = (x - 40) % rrPx;
-      let y = 0;
-      // P wave
-      y += 11 * Math.exp(-0.5 * Math.pow((t - 24) / 6, 2));
-      // Q wave
-      y -= 10 * Math.exp(-0.5 * Math.pow((t - 54) / 2.5, 2));
-      // R peak
-      y += 96 * Math.exp(-0.5 * Math.pow((t - 62) / 3.2, 2));
-      // S wave
-      y -= 16 * Math.exp(-0.5 * Math.pow((t - 70) / 2.8, 2));
-      // Convex ST elevation + T wave
-      if (t >= 70 && t <= 125) {
-        const stEnv = Math.sin(((t - 70) / 55) * Math.PI);
-        y += stElev * stEnv;
-      }
-      y += 32 * Math.exp(-0.5 * Math.pow((t - 108) / 11, 2));
-      const py = yBase - y;
-      if (x === 20) sCtx.moveTo(x, py);
-      else sCtx.lineTo(x, py);
-    }
-    sCtx.stroke();
-  }
-
-  drawStrip(210, "Derivasyon II (25 mm/sn • 10 mm/mV)", 28);
-  drawStrip(460, "Derivasyon V3 (Örnek Akut STEMI Elevasyonu)", 34);
-
-  const img = new Image();
-  img.onload = function() {
-    loadedImg = img;
-    imgRotation = 0;
-    savedSlots = { rr: null, pr: null, qrs: null, qt: null };
-    updateSlotUI();
-    // Pre-align calibration to exact 5 large squares (200 px out of 1200 px)
-    calA = { x: 200 / 1200, y: 0.88 };
-    calB = { x: 400 / 1200, y: 0.88 };
-    // Pre-align caliper to one R-R interval (160 px = 800 ms = 75 bpm)
-    meaA = { x: 102 / 1200, y: 0.35 };
-    meaB = { x: 262 / 1200, y: 0.35 };
-    resetViewTransform();
-    rebuildOffscreenBuffer();
-    switchView("caliper");
-  };
-  img.src = sCan.toDataURL("image/png");
+function rotateImage90() {
+  if (!currentImg) return;
+  rotationDeg = (rotationDeg + 90) % 360;
+  renderPreview();
 }
 
-function rebuildOffscreenBuffer() {
-  if (!loadedImg) return;
-  const maxDim = 1600;
-  let w = loadedImg.width;
-  let h = loadedImg.height;
-  if (w > maxDim || h > maxDim) {
-    const sc = maxDim / Math.max(w, h);
-    w = Math.round(w * sc);
-    h = Math.round(h * sc);
-  }
-  const swap = (imgRotation === 90 || imgRotation === 270);
-  offCanvas.width = swap ? h : w;
-  offCanvas.height = swap ? w : h;
-  const octx = offCanvas.getContext("2d");
-  octx.save();
-  octx.translate(offCanvas.width / 2, offCanvas.height / 2);
-  octx.rotate((imgRotation * Math.PI) / 180);
-  octx.drawImage(loadedImg, -w / 2, -h / 2, w, h);
-  octx.restore();
+function toggleGridFilter() {
+  if (!currentImg) return;
+  suppressGrid = !suppressGrid;
+  document.getElementById("btnFilterGrid").classList.toggle("active", suppressGrid);
+  renderPreview();
+}
 
-  if (gridCleanActive) {
-    const imgData = octx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+function clearSelectedImage() {
+  currentImg = null;
+  preparedJpegDataUrl = null;
+  rotationDeg = 0;
+  suppressGrid = false;
+  document.getElementById("previewWrap").classList.remove("has-image");
+  document.getElementById("btnFilterGrid").classList.remove("active");
+}
+
+function renderPreview() {
+  if (!currentImg) return;
+  const maxDim = 1500;
+  let w = currentImg.width;
+  let h = currentImg.height;
+  if (w > maxDim || h > maxDim) {
+    const scale = maxDim / Math.max(w, h);
+    w = Math.round(w * scale);
+    h = Math.round(h * scale);
+  }
+  const swap = (rotationDeg === 90 || rotationDeg === 270);
+  workCanvas.width = swap ? h : w;
+  workCanvas.height = swap ? w : h;
+
+  const wCtx = workCanvas.getContext("2d");
+  wCtx.save();
+  wCtx.translate(workCanvas.width / 2, workCanvas.height / 2);
+  wCtx.rotate((rotationDeg * Math.PI) / 180);
+  wCtx.drawImage(currentImg, -w / 2, -h / 2, w, h);
+  wCtx.restore();
+
+  if (suppressGrid) {
+    const imgData = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2];
-      const isInk = (r < 120 && g < 120 && b < 120) && ((r - g) < 42);
-      if (isInk) {
+      const isDarkTrace = (r < 120 && g < 120 && b < 120) && ((r - g) < 42);
+      if (isDarkTrace) {
         d[i] = 15; d[i + 1] = 23; d[i + 2] = 42;
       } else {
         d[i] = 252; d[i + 1] = 253; d[i + 2] = 255;
       }
     }
-    octx.putImageData(imgData, 0, 0);
-  }
-  exportBase64Jpeg = offCanvas.toDataURL("image/jpeg", 0.88);
-}
-
-function getDrawRect() {
-  const cw = mainCanvas.width;
-  const ch = mainCanvas.height;
-  if (!loadedImg) return { x: 0, y: 0, w: cw, h: ch };
-  const iw = offCanvas.width;
-  const ih = offCanvas.height;
-  const baseScale = Math.min(cw / iw, ch / ih);
-  const dw = iw * baseScale * viewScale;
-  const dh = ih * baseScale * viewScale;
-  const dx = (cw - dw) / 2 + viewPanX;
-  const dy = (ch - dh) / 2 + viewPanY;
-  return { x: dx, y: dy, w: dw, h: dh };
-}
-
-function renderStudioCanvas() {
-  const stage = document.getElementById("canvasStage");
-  const rect = stage.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return;
-  mainCanvas.width = rect.width * devicePixelRatio;
-  mainCanvas.height = rect.height * devicePixelRatio;
-
-  mCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-  if (!loadedImg) {
-    mCtx.fillStyle = "#94a3b8";
-    mCtx.font = `${Math.round(14 * devicePixelRatio)}px sans-serif`;
-    mCtx.textAlign = "center";
-    mCtx.fillText("Fotoğraf yüklemek için 'Fotoğraf Çek' sekmesini kullanın", mainCanvas.width / 2, mainCanvas.height / 2);
-    return;
+    wCtx.putImageData(imgData, 0, 0);
   }
 
-  const r = getDrawRect();
-  mCtx.drawImage(offCanvas, r.x, r.y, r.w, r.h);
-
-  const dpr = devicePixelRatio;
-
-  // 1. Calibration Segment (Amber)
-  const cx1 = r.x + calA.x * r.w, cy1 = r.y + calA.y * r.h;
-  const cx2 = r.x + calB.x * r.w, cy2 = r.y + calB.y * r.h;
-  mCtx.strokeStyle = "#f59e0b";
-  mCtx.lineWidth = 2.6 * dpr;
-  mCtx.beginPath();
-  mCtx.moveTo(cx1, cy1 - 16 * dpr); mCtx.lineTo(cx1, cy1 + 16 * dpr);
-  mCtx.moveTo(cx1, cy1); mCtx.lineTo(cx2, cy2);
-  mCtx.moveTo(cx2, cy2 - 16 * dpr); mCtx.lineTo(cx2, cy2 + 16 * dpr);
-  mCtx.stroke();
-
-  [[cx1, cy1], [cx2, cy2]].forEach(([px, py]) => {
-    mCtx.fillStyle = "#f59e0b";
-    mCtx.beginPath(); mCtx.arc(px, py, 9 * dpr, 0, Math.PI * 2); mCtx.fill();
-    mCtx.strokeStyle = "#090d16"; mCtx.lineWidth = 2 * dpr; mCtx.stroke();
-  });
-
-  // 2. Measurement Caliper Lines (Cyan)
-  const mx1 = r.x + meaA.x * r.w, my1 = r.y + meaA.y * r.h;
-  const mx2 = r.x + meaB.x * r.w, my2 = r.y + meaB.y * r.h;
-  mCtx.strokeStyle = "#38bdf8";
-  mCtx.lineWidth = 2.4 * dpr;
-  mCtx.setLineDash([6 * dpr, 4 * dpr]);
-  mCtx.beginPath();
-  mCtx.moveTo(mx1, r.y); mCtx.lineTo(mx1, r.y + r.h);
-  mCtx.moveTo(mx2, r.y); mCtx.lineTo(mx2, r.y + r.h);
-  mCtx.stroke();
-  mCtx.setLineDash([]);
-
-  mCtx.beginPath();
-  mCtx.moveTo(mx1, my1); mCtx.lineTo(mx2, my2);
-  mCtx.stroke();
-
-  [[mx1, my1], [mx2, my2]].forEach(([px, py]) => {
-    mCtx.fillStyle = "#38bdf8";
-    mCtx.beginPath(); mCtx.arc(px, py, 9.5 * dpr, 0, Math.PI * 2); mCtx.fill();
-    mCtx.strokeStyle = "#090d16"; mCtx.lineWidth = 2 * dpr; mCtx.stroke();
-  });
-
-  recalcReadouts();
+  previewCanvas.width = workCanvas.width;
+  previewCanvas.height = workCanvas.height;
+  pCtx.drawImage(workCanvas, 0, 0);
+  preparedJpegDataUrl = workCanvas.toDataURL("image/jpeg", 0.88);
 }
 
-function recalcReadouts() {
-  if (!loadedImg) return;
-  const iw = offCanvas.width;
-  const ih = offCanvas.height;
-  const refMs = parseFloat(document.getElementById("calibRefMs").value) || 1000;
-  const calibPx = Math.hypot((calB.x - calA.x) * iw, (calB.y - calA.y) * ih);
-  if (calibPx < 4) return;
-
-  const msPerPx = refMs / calibPx;
-  const mvPerPx = (refMs / 400) / calibPx; // 10 mm/mV -> 1 mV = 400 ms horizontal equivalent at 25 mm/s
-
-  const dxPx = Math.abs(meaB.x - meaA.x) * iw;
-  const dyPx = Math.abs(meaB.y - meaA.y) * ih;
-
-  const ms = Math.round(dxPx * msPerPx);
-  const bpm = ms > 80 ? Math.round(60000 / ms) : null;
-  const mv = (dyPx * mvPerPx).toFixed(2);
-
-  document.getElementById("outMs").textContent = `${ms} ms`;
-  document.getElementById("outBpm").textContent = bpm ? `${bpm} /dk` : "— /dk";
-  document.getElementById("outMv").textContent = `${mv} mV`;
-  return { ms, bpm, mv };
-}
-
-function saveSlot(type) {
-  const cur = recalcReadouts();
-  if (!cur) return;
-  savedSlots[type] = cur.ms;
-  updateSlotUI();
-}
-
-function updateSlotUI() {
-  document.getElementById("slotRR").textContent = savedSlots.rr ? `${savedSlots.rr} ms` : "—";
-  document.getElementById("slotPR").textContent = savedSlots.pr ? `${savedSlots.pr} ms` : "—";
-  document.getElementById("slotQRS").textContent = savedSlots.qrs ? `${savedSlots.qrs} ms` : "—";
-  document.getElementById("slotQT").textContent = savedSlots.qt ? `${savedSlots.qt} ms` : "—";
-
-  if (savedSlots.rr && savedSlots.qt) {
-    const rrSec = savedSlots.rr / 1000;
-    const qtc = Math.round(savedSlots.qt / Math.sqrt(rrSec));
-    document.getElementById("outQtcBadge").textContent = `QTc (Bazett): ${qtc} ms`;
-  } else {
-    document.getElementById("outQtcBadge").textContent = "QTc (Bazett): — ms";
-  }
-}
-
-function setupTouchAndMouse() {
-  function getCanvasPt(e) {
-    const rect = mainCanvas.getBoundingClientRect();
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      px: (cx - rect.left) * devicePixelRatio,
-      py: (cy - rect.top) * devicePixelRatio
-    };
-  }
-
-  function downHandler(e) {
-    if (!loadedImg) return;
-    const { px, py } = getCanvasPt(e);
-    const r = getDrawRect();
-    const hitTol = (e.touches ? 36 : 22) * devicePixelRatio;
-
-    const handles = [
-      { id: "calA", x: r.x + calA.x * r.w, y: r.y + calA.y * r.h },
-      { id: "calB", x: r.x + calB.x * r.w, y: r.y + calB.y * r.h },
-      { id: "meaA", x: r.x + meaA.x * r.w, y: r.y + meaA.y * r.h },
-      { id: "meaB", x: r.x + meaB.x * r.w, y: r.y + meaB.y * r.h }
-    ];
-
-    let found = null, bestD = hitTol;
-    handles.forEach(h => {
-      const d = Math.hypot(px - h.x, py - h.y);
-      if (d < bestD) { bestD = d; found = h.id; }
-    });
-
-    if (found) {
-      activeDragHandle = found;
-      isPanning = false;
-    } else if (viewScale > 1.0) {
-      isPanning = true;
-      panStart = { x: px - viewPanX, y: py - viewPanY };
-    } else {
-      // Snap closest handle of current mode
-      const nx = Math.max(0.01, Math.min(0.99, (px - r.x) / r.w));
-      const ny = Math.max(0.01, Math.min(0.99, (py - r.y) / r.h));
-      if (activeHandleMode === "calib") {
-        activeDragHandle = Math.hypot(nx - calA.x, ny - calA.y) < Math.hypot(nx - calB.x, ny - calB.y) ? "calA" : "calB";
-      } else {
-        activeDragHandle = Math.abs(nx - meaA.x) < Math.abs(nx - meaB.x) ? "meaA" : "meaB";
-      }
-      moveHandler(e);
-    }
-  }
-
-  function moveHandler(e) {
-    if (!activeDragHandle && !isPanning) return;
-    if (e.cancelable) e.preventDefault();
-    const { px, py } = getCanvasPt(e);
-    if (isPanning) {
-      viewPanX = px - panStart.x;
-      viewPanY = py - panStart.y;
-      renderStudioCanvas();
-      return;
-    }
-    const r = getDrawRect();
-    const nx = Math.max(0.01, Math.min(0.99, (px - r.x) / r.w));
-    const ny = Math.max(0.01, Math.min(0.99, (py - r.y) / r.h));
-    if (activeDragHandle === "calA") calA = { x: nx, y: ny };
-    else if (activeDragHandle === "calB") calB = { x: nx, y: ny };
-    else if (activeDragHandle === "meaA") meaA = { x: nx, y: ny };
-    else if (activeDragHandle === "meaB") meaB = { x: nx, y: ny };
-    renderStudioCanvas();
-  }
-
-  function upHandler() {
-    activeDragHandle = null;
-    isPanning = false;
-  }
-
-  mainCanvas.addEventListener("mousedown", downHandler);
-  window.addEventListener("mousemove", moveHandler);
-  window.addEventListener("mouseup", upHandler);
-  mainCanvas.addEventListener("touchstart", downHandler, { passive: false });
-  window.addEventListener("touchmove", moveHandler, { passive: false });
-  window.addEventListener("touchend", upHandler);
-}
-
-// ==========================================
-// GEMINI VISION AI CONSULTATION WITH FALLBACK
-// ==========================================
-async function callGeminiModel(apiKey, modelName, promptText, base64Data) {
-  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+async function requestGemini(apiKey, model, prompt, base64Jpeg) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{
         parts: [
-          { text: promptText },
-          { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+          { text: prompt },
+          { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
         ]
       }],
       generationConfig: { temperature: 0.2 }
     })
   });
-  const data = await resp.json();
-  if (!resp.ok) {
-    const msg = (data.error && data.error.message) || `HTTP ${resp.status}`;
-    throw new Error(msg);
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error((json.error && json.error.message) || `HTTP ${res.status}`);
   }
-  return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
-    ? data.candidates[0].content.parts.map(p => p.text || "").join("")
+  return (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts)
+    ? json.candidates[0].content.parts.map(p => p.text || "").join("")
     : "";
 }
 
-async function analyzeCurrentWithAI() {
-  if (!exportBase64Jpeg) {
-    alert("Lütfen önce kamera ile fotoğraf çekin, galeriden bir EKG yükleyin veya örnek EKG'yi seçin.");
-    switchView("home");
+async function startAiAnalysis() {
+  if (!preparedJpegDataUrl) {
+    alert("Lütfen önce 'Kamerayla Çek' veya 'Galeriden Seç' ile bir EKG fotoğrafı yükleyin.");
     return;
   }
-  const apiKey = document.getElementById("apiKeyField").value.trim();
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
   if (!apiKey) {
-    alert("Yapay zeka yorumu için lütfen Google AI Studio'dan aldığınız ücretsiz API anahtarını girin. Anahtarsız kullanım için 'Kumpas & Ölçüm' sekmesini kullanabilirsiniz.");
+    alert("Lütfen Gemini API anahtarınızı girin. Anahtarınız yoksa 'Ücretsiz Anahtar Al' bağlantısından 30 saniyede alabilirsiniz.");
     return;
   }
-  persistApiKey();
+  saveKey(false);
 
-  const btn = document.getElementById("btnTriggerAi");
-  const outBox = document.getElementById("aiResultBox");
-  const simSlot = document.getElementById("simRedirectContainer");
+  const btn = document.getElementById("btnAnalyze");
+  const out = document.getElementById("reportOutput");
+  const simSlot = document.getElementById("simLinkSlot");
+
   btn.disabled = true;
-  btn.textContent = "⏳ EKG Analiz Ediliyor...";
+  btn.textContent = "⏳ EKG İnceleniyor...";
   simSlot.innerHTML = "";
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-  const caliperNotes = [];
-  if (savedSlots.rr) caliperNotes.push(`R-R: ${savedSlots.rr} ms (~${Math.round(60000 / savedSlots.rr)} /dk)`);
-  if (savedSlots.pr) caliperNotes.push(`PR: ${savedSlots.pr} ms`);
-  if (savedSlots.qrs) caliperNotes.push(`QRS: ${savedSlots.qrs} ms`);
-  if (savedSlots.qt) caliperNotes.push(`QT: ${savedSlots.qt} ms`);
-  const caliperContext = caliperNotes.length
-    ? `
-Hekimin dijital kumpasla yaptığı ön ölçümler: ${caliperNotes.join(", ")}.`
-    : "";
+  const prompt = `Sen deneyimli bir kardiyoloji ve elektrofizyoloji uzmanısın. Yüklenen EKG görüntüsünü sistematik olarak analiz et ve Türkçe klinik rapor yaz.
 
-  const promptText = `Sen deneyimli bir kardiyoloji ve elektrofizyoloji uzmanısın. Yüklenen EKG görselini sistematik olarak analiz et ve Türkçe klinik rapor yaz.${caliperContext}
-
-Rapor başlıkları:
-1. Görüntü Kalitesi & Kalibrasyon
-2. Kalp Hızı ve Ritim Düzenliliği
-3. P Dalgası & PR Aralığı
+Başlıklar:
+1. Görüntü Kalitesi ve Kalibrasyon
+2. Kalp Hızı ve Ritim
+3. P Dalgası ve PR Aralığı
 4. QRS Kompleksi (Süre, Dal/Fasiküler Blok, Aks)
-5. ST Segmenti, T Dalgası & QTc (İskemi / STEMI Lokalizasyonu / Kanalopati)
+5. ST Segmenti, T Dalgası ve QTc (İskemi / STEMI Lokalizasyonu / Kanalopati)
 6. En Olası Tanı ve Ayırıcı Tanı
 7. Klinik Yaklaşım Özeti`;
 
-  const selected = document.getElementById("modelPicker").value;
-  const modelQueue = selected === "auto"
+  const choice = document.getElementById("modelSelect").value;
+  const models = choice === "auto"
     ? ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"]
-    : [selected];
+    : [choice];
 
-  const base64Data = exportBase64Jpeg.split(",")[1];
-  let finalReport = "";
+  const base64Data = preparedJpegDataUrl.split(",")[1];
+  let resultText = "";
   let usedModel = "";
-  let lastError = "";
+  let errMsg = "";
 
-  for (const m of modelQueue) {
+  for (const m of models) {
     try {
-      outBox.textContent = `EKG görseli inceleniyor (${m})...`;
-      finalReport = await callGeminiModel(apiKey, m, promptText, base64Data);
+      out.textContent = `EKG analiz ediliyor (${m})...`;
+      resultText = await requestGemini(apiKey, m, prompt, base64Data);
       usedModel = m;
       break;
-    } catch (err) {
-      lastError = err.message;
+    } catch (e) {
+      errMsg = e.message;
     }
   }
 
-  if (finalReport) {
-    outBox.textContent = finalReport.trim() + `
+  if (resultText) {
+    out.textContent = resultText.trim() + `
 
-— Model: ${usedModel}`;
-    simSlot.innerHTML = `<a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-match-btn">📈 Ana EKG Simülatöründe Karşılaştır (75 Ritim) ↗</a>`;
+— Kullanılan Model: ${usedModel}`;
+    simSlot.innerHTML = `<a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-cta">📈 EKG Simülatöründe Ritmi İncele (75 Ritim) ↗</a>`;
   } else {
-    outBox.textContent = `Analiz tamamlanamadı: ${lastError}
+    out.textContent = `Analiz tamamlanamadı: ${errMsg}
 
-Not: Google sunucularında geçici yoğunluk (503/429) varsa birkaç saniye sonra tekrar deneyebilir veya 'Kumpas & Ölçüm' sekmesinden çevrimdışı milimetrik ölçüm yapabilirsiniz.`;
+Google sunucularında geçici yoğunluk varsa birkaç saniye sonra tekrar deneyin.`;
   }
 
   btn.disabled = false;
-  btn.textContent = "✨ Mevcut EKG Görselini Yorumla";
+  btn.textContent = "✨ EKG Görselini Yorumla";
 }
 
-function copyAiReport() {
-  const txt = document.getElementById("aiResultBox").textContent;
+function copyReportText() {
+  const txt = document.getElementById("reportOutput").textContent;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(txt).then(() => alert("Rapor panoya kopyalandı."));
   }
 }
-
-initApp();
 </script>
 </body>
 </html>
