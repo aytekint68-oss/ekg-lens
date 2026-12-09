@@ -496,9 +496,7 @@
 
     <div class="report-body" id="reportOutput">EKG fotoğrafını çektikten veya galeriden seçtikten sonra "✨ EKG Görselini Yorumla" butonuna dokunun.
 
-v1.2 İyileştirmeleri:
-• Tam 12-derivasyon görüntüsüne ek olarak sol (I–aVF) ve sağ (V1–V6) yarılar yüksek çözünürlükle yakın plan kırpılarak modele iletilir.
-• Kısa PR, Delta dalgası (WPW), Brugada, Wellens ve dal blokları için özel dışlama kontrol listesi uygulanır.</div>
+Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenecektir.</div>
   </section>
 
 </main>
@@ -697,6 +695,53 @@ async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
     : "";
 }
 
+let alertAudioCtx = null;
+
+function unlockAlertAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
+    if (alertAudioCtx.state === "suspended") {
+      alertAudioCtx.resume();
+    }
+    const buf = alertAudioCtx.createBuffer(1, 1, 22050);
+    const src = alertAudioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(alertAudioCtx.destination);
+    src.start(0);
+  } catch (e) {}
+}
+
+function playCompletionChime(isSuccess = true) {
+  try {
+    if (navigator.vibrate) {
+      navigator.vibrate(isSuccess ? [180, 90, 240] : [300, 120, 300]);
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
+    if (alertAudioCtx.state === "suspended") {
+      alertAudioCtx.resume();
+    }
+    const now = alertAudioCtx.currentTime;
+    const notes = isSuccess ? [587.33, 880.0] : [440.0, 330.0];
+    notes.forEach((freq, idx) => {
+      const osc = alertAudioCtx.createOscillator();
+      const gain = alertAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.34);
+      osc.connect(gain);
+      gain.connect(alertAudioCtx.destination);
+      osc.start(now + idx * 0.16);
+      osc.stop(now + idx * 0.16 + 0.36);
+    });
+  } catch (e) {}
+}
+
 async function startAiAnalysis() {
   if (!imageBundle) {
     alert("Lütfen önce 'Kamerayla Çek' veya 'Galeriden Seç' ile bir EKG fotoğrafı yükleyin.");
@@ -709,6 +754,7 @@ async function startAiAnalysis() {
   }
   saveKey(false);
 
+  unlockAlertAudio();
   const btn = document.getElementById("btnAnalyze");
   const out = document.getElementById("reportOutput");
   const simSlot = document.getElementById("simLinkSlot");
@@ -782,10 +828,10 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
   if (resultText) {
     out.textContent = resultText.trim();
     simSlot.innerHTML = `<a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-cta">📈 EKG Simülatöründe Ritmi Karşılaştır (75 Ritim) ↗</a>`;
+    playCompletionChime(true);
   } else {
-    out.textContent = `Analiz tamamlanamadı: ${errMsg}
-
-Google sunucularında geçici yoğunluk varsa birkaç saniye sonra tekrar deneyin.`;
+    out.textContent = `Analiz tamamlanamadı: ${errMsg}\n\nGoogle sunucularında geçici yoğunluk varsa birkaç saniye sonra tekrar deneyin.`;
+    playCompletionChime(false);
   }
 
   btn.disabled = false;
