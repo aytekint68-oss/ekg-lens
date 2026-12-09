@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="EKG Lens" />
-<title>EKG Lens — Mobil EKG Analiz Asistanı v1.7 | Aytekin Topçu</title>
+<title>EKG Lens — Mobil EKG Analiz Asistanı v1.8 | Aytekin Topçu</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)' fill-opacity='0.24' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23059669' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EKG%20Lens%20-%20Mobil%20EKG%20Analiz%22%2C%22short_name%22%3A%22EKG%20Lens%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
@@ -287,80 +287,6 @@
     white-space: nowrap;
   }
 
-  /* Daily Quota Status Bar */
-  .quota-bar {
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-  .quota-bar.pulse-update {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
-  }
-  .quota-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 0.78rem;
-    color: var(--text-soft);
-  }
-  .quota-count strong {
-    color: #86efac;
-    font-weight: 800;
-  }
-  .quota-count.low strong {
-    color: #fde68a;
-  }
-  .quota-count.empty strong {
-    color: #fca5a5;
-  }
-  .quota-timer {
-    font-size: 0.73rem;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-  }
-  .quota-track {
-    width: 100%;
-    height: 5px;
-    background: var(--bg-main);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .quota-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #22c55e, #38bdf8);
-    border-radius: 999px;
-    transition: width 0.3s ease, background 0.3s ease;
-    width: 100%;
-  }
-  .quota-fill.low {
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
-  }
-  .quota-fill.empty {
-    background: #ef4444;
-  }
-  .quota-sub {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.70rem;
-    color: var(--text-muted);
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .quota-active-badge {
-    color: #38bdf8;
-    font-weight: 700;
-  }
-
   /* Primary Analyze CTA */
   .analyze-btn {
     width: 100%;
@@ -432,7 +358,7 @@
     <div class="brand-text">
       <div style="display:flex;align-items:center;gap:6px;">
         <h1>EKG Lens</h1>
-        <span class="version-tag">v1.7</span>
+        <span class="version-tag">v1.8</span>
       </div>
       <div class="author">Hazırlayan : <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
     </div>
@@ -505,23 +431,8 @@
         </a>
       </div>
       <div class="input-row">
-        <input type="password" id="apiKeyInput" placeholder="AIza... anahtarınızı yapıştırın" oninput="updateQuotaUI()" onchange="saveKey()" />
+        <input type="password" id="apiKeyInput" placeholder="AIza... anahtarınızı yapıştırın" onchange="saveKey()" />
         <button type="button" class="save-btn" onclick="saveKey(true)">Kaydet</button>
-      </div>
-    </div>
-
-    <!-- Günlük Tahmini Kalan Analiz Sayacı & TSİ 11:00 Geri Sayım Çubuğu -->
-    <div class="quota-bar" id="quotaBar">
-      <div class="quota-top">
-        <span class="quota-count" id="quotaSummaryText">📊 Bugün Tahmini Kalan Analiz: <strong>~540 / 540</strong></span>
-        <span class="quota-timer" id="quotaCountdownText">⏳ Yenilenme (TSİ 11:00): --:--</span>
-      </div>
-      <div class="quota-track">
-        <div class="quota-fill" id="quotaProgressFill"></div>
-      </div>
-      <div class="quota-sub">
-        <span id="quotaDetailText">4-hydrogen: ~20/20 • 3.8-flash: ~20/20 • Yedek (3.5-flash/lite): ~500/500</span>
-        <span class="quota-active-badge" id="quotaLastUsedText"></span>
       </div>
     </div>
 
@@ -549,7 +460,7 @@ Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenec
 </main>
 
 <script>
-// EKG Lens — Mobil EKG Analiz Asistanı v1.7 (Auto-Updating Per-Model Quota Tracker + gemini-4-hydrogen Primary + Lead Reversal)
+// EKG Lens — Mobil EKG Analiz Asistanı v1.8 (gemini-4-hydrogen Primary + Silent Quota Failover + Lead Reversal + 4-Crop)
 // Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
@@ -562,185 +473,12 @@ const cropCanvas = document.createElement("canvas");
 const previewCanvas = document.getElementById("previewCanvas");
 const pCtx = previewCanvas.getContext("2d");
 
-// ============================================================
-// GÜNLÜK TAHMİNİ KOTA SAYACI & OTOMATİK GÜNCELLEME (TSİ 11:00)
-// ============================================================
-const QUOTA_STORAGE_KEY = "ekg_lens_daily_quota_v3";
-const HYDROGEN_DAILY_LIMIT = 20;   // gemini-4-hydrogen (~20 RPD)
-const FLASH38_DAILY_LIMIT = 20;    // gemini-3.8-flash (~20 RPD)
-const BACKUP_DAILY_LIMIT = 500;    // gemini-3.5-flash & gemini-3.5-flash-lite (~500 RPD)
-const TOTAL_DAILY_LIMIT = HYDROGEN_DAILY_LIMIT + FLASH38_DAILY_LIMIT + BACKUP_DAILY_LIMIT;
-
-// Compute current quota cycle window based on 11:00 TSİ (08:00 UTC = Midnight Pacific Time)
-function getQuotaCycleInfo() {
-  const now = new Date();
-  const resetTodayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 8, 0, 0, 0);
-  let cycleStartMs, nextResetMs;
-  if (now.getTime() >= resetTodayUtc) {
-    cycleStartMs = resetTodayUtc;
-    nextResetMs = resetTodayUtc + 24 * 60 * 60 * 1000;
-  } else {
-    cycleStartMs = resetTodayUtc - 24 * 60 * 60 * 1000;
-    nextResetMs = resetTodayUtc;
-  }
-  const cycleId = new Date(cycleStartMs).toISOString().slice(0, 10);
-  return { cycleId, nextResetMs, remainingMs: Math.max(0, nextResetMs - now.getTime()) };
-}
-
-function getKeyFingerprint(apiKey) {
-  const clean = (apiKey || "").trim();
-  if (!clean) return "default_anon";
-  return "key_" + clean.slice(-8);
-}
-
-function loadQuotaState(apiKey) {
-  const { cycleId } = getQuotaCycleInfo();
-  const fp = getKeyFingerprint(apiKey);
-  let allStore = {};
-  try {
-    allStore = JSON.parse(localStorage.getItem(QUOTA_STORAGE_KEY) || "{}");
-  } catch (e) {
-    allStore = {};
-  }
-  let entry = allStore[fp];
-  if (!entry || entry.cycleId !== cycleId) {
-    entry = {
-      cycleId,
-      hydrogenUsed: 0,
-      flash38Used: 0,
-      backupUsed: 0,
-      lastUsedModel: "",
-      exhaustedModels: []
-    };
-    allStore[fp] = entry;
-    try { localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(allStore)); } catch (e) {}
-  }
-  return entry;
-}
-
-function saveQuotaState(apiKey, entry) {
-  const fp = getKeyFingerprint(apiKey);
-  let allStore = {};
-  try {
-    allStore = JSON.parse(localStorage.getItem(QUOTA_STORAGE_KEY) || "{}");
-  } catch (e) {
-    allStore = {};
-  }
-  allStore[fp] = entry;
-  try { localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(allStore)); } catch (e) {}
-}
-
-function getModelBucket(modelId) {
-  if (/gemini-4|hydrogen|carbon|argon|pro/i.test(modelId) && !/lite|neon/i.test(modelId)) {
-    return "hydrogen";
-  }
-  if (/gemini-3\.8/i.test(modelId) && !/lite/i.test(modelId)) {
-    return "flash38";
-  }
-  return "backup";
-}
-
-function triggerQuotaBarPulse() {
-  const bar = document.getElementById("quotaBar");
-  if (!bar) return;
-  bar.classList.remove("pulse-update");
-  void bar.offsetWidth; // force reflow so animation retriggers
-  bar.classList.add("pulse-update");
-  setTimeout(() => bar.classList.remove("pulse-update"), 1400);
-}
-
-function recordQuotaUsage(apiKey, modelId) {
-  const entry = loadQuotaState(apiKey);
-  const bucket = getModelBucket(modelId);
-  if (bucket === "hydrogen") {
-    entry.hydrogenUsed = Math.min(HYDROGEN_DAILY_LIMIT, entry.hydrogenUsed + 1);
-  } else if (bucket === "flash38") {
-    entry.flash38Used = Math.min(FLASH38_DAILY_LIMIT, entry.flash38Used + 1);
-  } else {
-    entry.backupUsed = Math.min(BACKUP_DAILY_LIMIT, entry.backupUsed + 1);
-  }
-  entry.lastUsedModel = modelId;
-  saveQuotaState(apiKey, entry);
-  updateQuotaUI();
-  triggerQuotaBarPulse();
-}
-
-function markModelQuotaExhausted(apiKey, modelId) {
-  const entry = loadQuotaState(apiKey);
-  if (!entry.exhaustedModels.includes(modelId)) {
-    entry.exhaustedModels.push(modelId);
-  }
-  const bucket = getModelBucket(modelId);
-  if (bucket === "hydrogen") {
-    entry.hydrogenUsed = HYDROGEN_DAILY_LIMIT;
-  } else if (bucket === "flash38") {
-    entry.flash38Used = FLASH38_DAILY_LIMIT;
-  } else if (/3\.5-flash(?!-lite)/i.test(modelId)) {
-    entry.backupUsed = Math.max(entry.backupUsed, Math.round(BACKUP_DAILY_LIMIT * 0.5));
-  } else {
-    entry.backupUsed = BACKUP_DAILY_LIMIT;
-  }
-  saveQuotaState(apiKey, entry);
-  updateQuotaUI();
-}
-
-function formatCountdownHHMMSS(ms) {
-  const totalSec = Math.floor(ms / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  const pad = n => String(n).padStart(2, "0");
-  return `${pad(h)} sa ${pad(m)} dk ${pad(s)} sn`;
-}
-
-function updateQuotaUI() {
-  const apiKey = (document.getElementById("apiKeyInput") && document.getElementById("apiKeyInput").value.trim()) || "";
-  const entry = loadQuotaState(apiKey);
-  const { remainingMs } = getQuotaCycleInfo();
-
-  const remHydrogen = Math.max(0, HYDROGEN_DAILY_LIMIT - entry.hydrogenUsed);
-  const remFlash38 = Math.max(0, FLASH38_DAILY_LIMIT - entry.flash38Used);
-  const remBackup = Math.max(0, BACKUP_DAILY_LIMIT - entry.backupUsed);
-  const remTotal = remHydrogen + remFlash38 + remBackup;
-  const pct = Math.max(0, Math.min(100, Math.round((remTotal / TOTAL_DAILY_LIMIT) * 100)));
-
-  const summaryEl = document.getElementById("quotaSummaryText");
-  const timerEl = document.getElementById("quotaCountdownText");
-  const fillEl = document.getElementById("quotaProgressFill");
-  const detailEl = document.getElementById("quotaDetailText");
-  const lastUsedEl = document.getElementById("quotaLastUsedText");
-
-  if (!summaryEl) return;
-
-  summaryEl.classList.remove("low", "empty");
-  fillEl.classList.remove("low", "empty");
-
-  if (remTotal === 0) {
-    summaryEl.classList.add("empty");
-    fillEl.classList.add("empty");
-    summaryEl.innerHTML = `📊 Bugün Tahmini Kalan Analiz: <strong>0 / ~${TOTAL_DAILY_LIMIT} (Kota Doldu)</strong>`;
-  } else if ((remHydrogen === 0 && remFlash38 === 0) || remTotal <= 50) {
-    summaryEl.classList.add("low");
-    fillEl.classList.add("low");
-    summaryEl.innerHTML = `📊 Bugün Tahmini Kalan Analiz: <strong>~${remTotal} / ${TOTAL_DAILY_LIMIT}</strong>`;
-  } else {
-    summaryEl.innerHTML = `📊 Bugün Tahmini Kalan Analiz: <strong>~${remTotal} / ${TOTAL_DAILY_LIMIT}</strong>`;
-  }
-
-  fillEl.style.width = `${pct}%`;
-  timerEl.textContent = `⏳ Yenilenme (TSİ 11:00): ${formatCountdownHHMMSS(remainingMs)}`;
-  detailEl.textContent = `4-hydrogen: ${remHydrogen}/${HYDROGEN_DAILY_LIMIT} • 3.8-flash: ${remFlash38}/${FLASH38_DAILY_LIMIT} • Yedek: ~${remBackup}/${BACKUP_DAILY_LIMIT}`;
-
-  if (lastUsedEl) {
-    lastUsedEl.textContent = entry.lastUsedModel ? `Son: ${entry.lastUsedModel}` : "";
-  }
-}
+// Silent background memory of models whose quota is exhausted in this session
+const quotaExhaustedModels = new Set();
 
 (function init() {
   const saved = localStorage.getItem("ekg_lens_gemini_key") || localStorage.getItem("ekg_sim_gemini_key") || "";
   document.getElementById("apiKeyInput").value = saved;
-  updateQuotaUI();
-  setInterval(updateQuotaUI, 1000);
 
   if ("serviceWorker" in navigator) {
     try {
@@ -759,7 +497,6 @@ function saveKey(showToast = false) {
   } else {
     localStorage.removeItem("ekg_lens_gemini_key");
   }
-  updateQuotaUI();
 }
 
 function appendContext(text) {
@@ -956,18 +693,15 @@ function formatRetryWaitTurkish(msg) {
 }
 
 async function getAvailableGeminiModels(apiKey) {
-  const quotaEntry = loadQuotaState(apiKey);
-  const exhaustedSet = new Set(quotaEntry.exhaustedModels || []);
-
   // Priority order:
   // 1. gemini-4-hydrogen (Primary multimodal reasoning model available on Free Tier)
   // 2. gemini-3.8-flash (Secondary multimodal model)
   // 3. gemini-3.5-flash & gemini-3.5-flash-lite (High-quota fallback models)
-  const guaranteedModels = [
-    { id: "gemini-4-hydrogen", thinkingBudget: 4096, isHighQuota: false },
-    { id: "gemini-3.8-flash", thinkingBudget: 4096, isHighQuota: false },
-    { id: "gemini-3.5-flash", thinkingBudget: 4096, isHighQuota: true },
-    { id: "gemini-3.5-flash-lite", thinkingBudget: 2048, isHighQuota: true }
+  const guaranteedIds = [
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite"
   ];
 
   let discoveredIds = [];
@@ -988,7 +722,7 @@ async function getAvailableGeminiModels(apiKey) {
     }
   } catch (e) {}
 
-  const allIds = [...new Set([...guaranteedModels.map(g => g.id), ...discoveredIds])];
+  const allIds = [...new Set([...guaranteedIds, ...discoveredIds])];
 
   function scoreModel(id) {
     let s = 0;
@@ -1012,17 +746,16 @@ async function getAvailableGeminiModels(apiKey) {
   }
 
   const sorted = allIds.sort((a, b) => scoreModel(b) - scoreModel(a));
-  const candidateIds = [...new Set([...sorted.slice(0, 6), "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"])];
+  const candidateIds = [...new Set([...sorted.slice(0, 6), ...guaranteedIds])];
 
   const activeFirst = [
-    ...candidateIds.filter(id => !exhaustedSet.has(id)),
-    ...candidateIds.filter(id => exhaustedSet.has(id))
+    ...candidateIds.filter(id => !quotaExhaustedModels.has(id)),
+    ...candidateIds.filter(id => quotaExhaustedModels.has(id))
   ];
 
   return activeFirst.map(id => ({
     id,
-    thinkingBudget: /lite|neon/i.test(id) ? 1024 : 4096,
-    isHighQuota: /3\.5-flash|lite|neon/i.test(id)
+    thinkingBudget: /lite|neon/i.test(id) ? 1024 : 4096
   }));
 }
 
@@ -1376,13 +1109,12 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
       resultText = await requestGeminiMultiCrop(apiKey, m, prompt, imageBundle);
       if (resultText && resultText.trim()) {
         usedModel = m.id;
-        recordQuotaUsage(apiKey, usedModel);
         break;
       }
     } catch (e) {
       const msg = e.message || "";
       if (isQuotaOrRateLimitError(e.status, msg)) {
-        markModelQuotaExhausted(apiKey, m.id);
+        quotaExhaustedModels.add(m.id);
         switchedDueToQuota = true;
         lastQuotaMsg = msg;
         continue;
@@ -1397,7 +1129,6 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
       ? `ℹ️ Bilgi: Birincil model kotası dolduğu için otomatik olarak yedek (${usedModel}) model kullanıldı.\n\n`
       : "";
     out.textContent = quotaBanner + resultText.trim();
-    updateQuotaUI();
     playCompletionChime(true);
   } else if (lastQuotaMsg && !lastOtherErr) {
     const waitStr = formatRetryWaitTurkish(lastQuotaMsg);
@@ -1408,14 +1139,12 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
       `Çözüm Seçenekleri:\n` +
       `1. Farklı bir Gmail hesabıyla Google AI Studio (aistudio.google.com/apikey) üzerinden 30 saniyede yeni bir ücretsiz API anahtarı alıp kaydedebilirsiniz.\n` +
       `2. Kotanızın sıfırlanmasını bekleyebilirsiniz.`;
-    updateQuotaUI();
     playCompletionChime(false);
   } else {
     out.textContent =
       `⚠️ Analiz Tamamlanamadı\n\n` +
       `Google sunucularında geçici bir yoğunluk veya bağlantı sorunu oluştu. Lütfen birkaç saniye sonra tekrar deneyin.\n` +
       (lastOtherErr ? `\nTeknik ayrıntı: ${lastOtherErr}` : "");
-    updateQuotaUI();
     playCompletionChime(false);
   }
 
