@@ -460,7 +460,7 @@ Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenec
 </main>
 
 <script>
-// EKG Lens — Mobil EKG Analiz Asistanı v1.2 (Pro-First + High-Res Vision + 4-Crop Protocol)
+// EKG Lens — Mobil EKG Analiz Asistanı v1.2 (Auto-Model Discovery + High-Res Vision + 4-Crop Protocol)
 // Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
@@ -668,6 +668,61 @@ function renderPreview() {
   const bottomStripB64 = extractCropBase64(workCanvas, 0, ch - stripH, cw, stripH, 1800);
 
   imageBundle = { full: fullB64, leftHalf: leftB64, rightHalf: rightB64, bottomStrip: bottomStripB64 };
+}
+
+async function getAvailableGeminiModels(apiKey) {
+  const fallbackList = [
+    { id: "gemini-3.8-flash", thinkingBudget: 4096 },
+    { id: "gemini-3.5-flash-lite", thinkingBudget: 2048 },
+    { id: "gemini-2.5-pro", thinkingBudget: 4096 }
+  ];
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (!res.ok) return fallbackList;
+    const data = await res.json();
+    const rawModels = Array.isArray(data.models) ? data.models : [];
+
+    // Keep only models that support generateContent and exclude embedding, tts, image-only, or robotics-only models
+    const valid = rawModels
+      .filter(m =>
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes("generateContent") &&
+        typeof m.name === "string" &&
+        m.name.includes("gemini") &&
+        !/embedding|aqa|imagen|veo|lyria|tts|audio|robotics|computer-use/i.test(m.name)
+      )
+      .map(m => m.name.replace(/^models\//, ""));
+
+    if (!valid.length) return fallbackList;
+
+    // Score models so the strongest available multimodal reasoning model for this key is tried first
+    function scoreModel(id) {
+      let s = 0;
+      if (/gemini-4/i.test(id)) s += 500;
+      else if (/gemini-3\.8/i.test(id)) s += 450;
+      else if (/gemini-3\.5/i.test(id)) s += 400;
+      else if (/gemini-3/i.test(id)) s += 380;
+      else if (/gemini-2\.5/i.test(id)) s += 300;
+      else if (/gemini-2/i.test(id)) s += 200;
+
+      if (/pro|argon|carbon/i.test(id)) s += 60;
+      else if (/flash(?!-lite)|hydrogen/i.test(id)) s += 40;
+      else if (/lite|neon/i.test(id)) s += 20;
+
+      if (/latest/i.test(id)) s += 15;
+      if (/preview|exp/i.test(id)) s -= 5;
+      return s;
+    }
+
+    const sorted = [...new Set(valid)].sort((a, b) => scoreModel(b) - scoreModel(a));
+    return sorted.slice(0, 5).map(id => ({
+      id,
+      thinkingBudget: /lite|neon/i.test(id) ? 1024 : 4096
+    }));
+  } catch (e) {
+    return fallbackList;
+  }
 }
 
 async function requestGeminiMultiCrop(apiKey, modelCfg, prompt, bundle) {
@@ -988,15 +1043,8 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 • QRS Kompleksi (Süre, Aks, Kaçış Ritmi / Dal Bloğu / Pre-eksitasyon): ...
 • ST Segmenti, T Dalgası ve QTc: ...`;
 
-  // Priority queue:
-  // 1. gemini-2.5-pro (Highest spatial & electrophysiological reasoning accuracy)
-  // 2. gemini-3.8-flash (Latest fast multimodal model recommended by Google API)
-  // 3. gemini-2.5-flash (Secondary fallback)
-  const models = [
-    { id: "gemini-2.5-pro", thinkingBudget: 4096 },
-    { id: "gemini-3.8-flash", thinkingBudget: 4096 },
-    { id: "gemini-2.5-flash", thinkingBudget: 2048 }
-  ];
+  // Dynamically discover available models for this exact API key so deprecated/restricted models never cause errors
+  const models = await getAvailableGeminiModels(apiKey);
 
   let resultText = "";
   let errMsg = "";
