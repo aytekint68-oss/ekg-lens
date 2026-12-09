@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="EKG Lens" />
-<title>EKG Lens — Mobil EKG Analiz Asistanı v1.2 | Aytekin Topçu</title>
+<title>EKG Lens — Mobil EKG Analiz Asistanı v1.3 | Aytekin Topçu</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)' fill-opacity='0.24' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23059669' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EKG%20Lens%20-%20Mobil%20EKG%20Analiz%22%2C%22short_name%22%3A%22EKG%20Lens%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
@@ -41,7 +41,7 @@
     line-height: 1.5;
   }
 
-  /* Header — Single-line author credit & compact simulator button */
+  /* Header — Single-line author credit */
   header {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border);
@@ -190,7 +190,7 @@
   }
   .image-tools {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
   }
   .tool-btn {
@@ -358,7 +358,7 @@
     <div class="brand-text">
       <div style="display:flex;align-items:center;gap:6px;">
         <h1>EKG Lens</h1>
-        <span class="version-tag">v1.2</span>
+        <span class="version-tag">v1.3</span>
       </div>
       <div class="author">Hazırlayan : <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
     </div>
@@ -391,7 +391,7 @@
       <div class="preview-frame">
         <canvas id="previewCanvas"></canvas>
       </div>
-      <div class="image-tools" style="grid-template-columns: repeat(5, 1fr);">
+      <div class="image-tools">
         <button type="button" class="tool-btn" onclick="rotateImage90()">↻ Döndür</button>
         <button type="button" class="tool-btn active" id="btnEnhance" onclick="toggleEnhance()">✨ Netleştir</button>
         <button type="button" class="tool-btn" id="btnFilterGrid" onclick="toggleGridFilter()">🪄 Izgara</button>
@@ -460,7 +460,7 @@ Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenec
 </main>
 
 <script>
-// EKG Lens — Mobil EKG Analiz Asistanı v1.2 (Auto-Model Discovery + High-Res Vision + 4-Crop Protocol)
+// EKG Lens — Mobil EKG Analiz Asistanı v1.3 (Lead Reversal + Auto-Model Discovery + High-Res Vision + 4-Crop Protocol)
 // Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
@@ -683,7 +683,6 @@ async function getAvailableGeminiModels(apiKey) {
     const data = await res.json();
     const rawModels = Array.isArray(data.models) ? data.models : [];
 
-    // Keep only models that support generateContent and exclude embedding, tts, image-only, or robotics-only models
     const valid = rawModels
       .filter(m =>
         Array.isArray(m.supportedGenerationMethods) &&
@@ -696,7 +695,6 @@ async function getAvailableGeminiModels(apiKey) {
 
     if (!valid.length) return fallbackList;
 
-    // Score models so the strongest available multimodal reasoning model for this key is tried first
     function scoreModel(id) {
       let s = 0;
       if (/gemini-4/i.test(id)) s += 500;
@@ -759,7 +757,6 @@ async function requestGeminiMultiCrop(apiKey, modelCfg, prompt, bundle) {
   });
   let json = await res.json();
 
-  // If a specific config field (e.g., mediaResolution or thinkingConfig) is unsupported on a model variant, retry cleanly with standard config
   if (!res.ok && res.status === 400) {
     res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelCfg.id}:generateContent?key=${encodeURIComponent(apiKey)}`, {
       method: "POST",
@@ -1003,6 +1000,16 @@ ${contextSection}
 
 KRİTİK YANILMA ÖNLEME PROTOKOLÜ (ADIM ADIM UYGULA):
 
+ADIM 0 — ELEKTROT YERLEŞİMİ & SAĞ-SOL KOL TERS BAĞLANTI (LA/RA REVERSAL) KONTROLÜ (EN ÖNCE KONTROL ET!):
+- Herhangi bir ritim veya iskemi tanısı koymadan ÖNCE GÖRSEL 2 (ekstremite derivasyonları) ile GÖRSEL 3 (prekordiyal V1–V6 derivasyonları) arasındaki tutarlılığı mutlaka kontrol et!
+- SAĞ-SOL KOL ELEKTROT TERS BAĞLANTISI (LA/RA Reversal) KRİTERLERİ:
+  1) Derivasyon I'de (ve sıklıkla aVL'de) hem P dalgası NEGATİF (ters) hem QRS kompleksi NEGATİF (QS veya rS) hem de T dalgası NEGATİF ise (tüm kompleks baş aşağı);
+  2) Buna karşılık **aVR derivasyonunda** P dalgası POZİTİF, QRS kompleksi POZİTİF (dik R) ve T dalgası POZİTİF ise (normalde aVR'de her şey negatif olmalıdır);
+  3) VE prekordiyal derivasyonlarda (V1–V6, GÖRSEL 3) R dalgası progresyonu NORMAL ise (V1'de küçük r/derin S'ten V5–V6'ya doğru dik pozitif R dalgasına normal geçiş varsa):
+  → BU BULGU KESİNLİKLE **SAĞ-SOL KOL ELEKTROT TERS BAĞLANTISI (LA/RA Reversal)** TEKNİK HATASIDIR!
+  → Ayırıcı Tanı: **Dekstrokardi**'de de I negatif ve aVR pozitif olur, ANCAK dekstrokardide V1'den V6'ya R dalgası progresyonu kaybolur (V1–V2'de baskın R, V4–V6'da giderek küçülen rS kompleksi görülür). Prekordiyal V5–V6 normal dik R gösteriyorsa tanı dekstrokardi değil **Sağ-Sol Kol Ters Bağlantısı**'dır!
+  → Bu durumda en olası tanı olarak **"Teknik Hata: Sağ-Sol Kol Elektrot Ters Bağlantısı (LA/RA Reversal)"** bildir ve klinik yaklaşımda **"EKG elektrotlarının (sağ ve sol kol kablolarının) yerleri kontrol edilerek 12-derivasyon EKG'nin yeniden çekilmesi gerekir; mevcut kayıt üzerinden aks, yüksek lateral iskemi veya ritim kökeni yorumu güvenilir değildir"** uyarısını en başa yaz!
+
 ADIM 1 — KESİNTİSİZ RİTİM ŞERİDİNDE (GÖRSEL 4) P VE QRS SAYIMI (AV BLOK KİLİDİ):
 - Önce yalnızca GÖRSEL 4 (alt ritim şeridi) boyunca soldan sağa tüm P dalgalarını (T dalgalarının tepesine veya QRS içine binmiş gizli P çentikleri dahil) ve tüm QRS komplekslerini tek tek say.
 - P sayısı ile QRS sayısını karşılaştır!
@@ -1024,11 +1031,11 @@ ADIM 3 — FRONTAL EKSEN, FASİKÜLER BLOKLAR (LAFB / LPFB) VE DAL BLOKLARI:
 ADIM 4 — İSKEMİ, STEMI EŞDEĞERLERİ VE KANALOPATİLER:
 - Anatomik derivasyon gruplarında ST elevasyonu/depresyonu ve resiprokal değişiklikleri, Wellens (V2–V3 bifazik/derin T), De Winter, Brugada Tip 1 (V1–V2 coved ST), Uzun QT ve Hiperkalemiyi kontrol et.
 
-ADIM 5 — Yukarıdaki 4 adımda hiçbir patoloji saptanmazsa "Normal Sinüs Ritmi" sonucuna var.
+ADIM 5 — Yukarıdaki adımlarda hiçbir teknik hata veya patoloji saptanmazsa "Normal Sinüs Ritmi" sonucuna var.
 
 RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak şekilde):
 
-🔍 GÖRÜNTÜ GÜVENİLİRLİĞİ: [Yüksek / Orta / Düşük — tek cümle neden]
+🔍 GÖRÜNTÜ GÜVENİLİRLİĞİ & TEKNİK KALİTE: [Yüksek / Orta / Düşük — elektrot yerleşimi dahil tek cümle]
 
 1. EN OLASI TANI VE AYIRICI TANI
 • En Olası Tanı: ...
@@ -1039,11 +1046,10 @@ RAPOR FORMATI (Türkçe, en üstte en olası tanı ve klinik özet yer alacak ş
 
 3. Dalga, İletim ve Aralık Analizi
 • Ritim Şeridi P:QRS İlişkisi & Kalp Hızı: [Görsel 4'teki P hızı, QRS hızı, P:QRS oranı ve AV senkronizasyon durumu]
-• P Dalgası & PR Aralığı: ...
-• QRS Kompleksi (Süre, Aks, Kaçış Ritmi / Dal Bloğu / Pre-eksitasyon): ...
+• P Dalgası & PR Aralığı (Derivasyon I ve aVR Polaritesi Dahil): ...
+• QRS Kompleksi (Süre, Aks, Prekordiyal Progresyon, Kaçış Ritmi / Dal Bloğu / Pre-eksitasyon): ...
 • ST Segmenti, T Dalgası ve QTc: ...`;
 
-  // Dynamically discover available models for this exact API key so deprecated/restricted models never cause errors
   const models = await getAvailableGeminiModels(apiKey);
 
   let resultText = "";
