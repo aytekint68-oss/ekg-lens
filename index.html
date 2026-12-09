@@ -476,6 +476,13 @@ const pCtx = previewCanvas.getContext("2d");
 (function init() {
   const saved = localStorage.getItem("ekg_lens_gemini_key") || localStorage.getItem("ekg_sim_gemini_key") || "";
   document.getElementById("apiKeyInput").value = saved;
+  if ("serviceWorker" in navigator) {
+    try {
+      const swCode = "self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({type:'window'}).then(cs => { if (cs.length) return cs[0].focus(); return clients.openWindow('./'); })); });";
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).then(reg => { swRegistration = reg; }).catch(() => {});
+    } catch (e) {}
+  }
 })();
 
 function saveKey(showToast = false) {
@@ -702,52 +709,197 @@ async function requestGeminiMultiCrop(apiKey, model, prompt, bundle) {
     : "";
 }
 
-let alertAudioCtx = null;
 
-function unlockAlertAudio() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
-    if (alertAudioCtx.state === "suspended") {
-      alertAudioCtx.resume();
+// ============================================================
+// KİLİT EKRANI & ARKA PLAN BİLDİRİM + SES + TİTREŞİM SİSTEMİ
+// ============================================================
+let alertAudioCtx = null;
+let bgKeepAliveAudio = null;
+let chimeWavUrl = null;
+let silentWavUrl = null;
+let wakeLockSentinel = null;
+let pendingHiddenChime = false;
+let swRegistration = null;
+
+// Programmatically synthesize a real PCM WAV Blob so HTML5 <audio> plays natively on lock screen
+function createWavBlobUrl(durationSec, tones) {
+  const sampleRate = 22050;
+  const numSamples = Math.floor(sampleRate * durationSec);
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+
+  function writeStr(offset, str) {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  }
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, numSamples * 2, true);
+
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let sample = 0;
+    for (const tone of tones) {
+      if (t >= tone.start && t <= tone.end) {
+        const localT = t - tone.start;
+        const dur = tone.end - tone.start;
+        const env = Math.sin(Math.PI * Math.min(1, localT / dur));
+        sample += tone.amp * env * Math.sin(2 * Math.PI * tone.freq * localT);
+      }
     }
-    const buf = alertAudioCtx.createBuffer(1, 1, 22050);
-    const src = alertAudioCtx.createBufferSource();
-    src.buffer = buf;
-    src.connect(alertAudioCtx.destination);
-    src.start(0);
+    const clamped = Math.max(-1, Math.min(1, sample));
+    view.setInt16(44 + i * 2, clamped * 32767, true);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+function ensureAudioAssets() {
+  if (!silentWavUrl) {
+    // Near-silent 1-second keep-alive WAV so mobile OS keeps audio session active while screen locks
+    silentWavUrl = createWavBlobUrl(1.0, [{ start: 0, end: 1.0, freq: 180, amp: 0.0005 }]);
+  }
+  if (!chimeWavUrl) {
+    // Clear 3-note medical monitor chime (D5 -> F#5 -> A5, repeated twice for lock screen audibility)
+    chimeWavUrl = createWavBlobUrl(1.35, [
+      { start: 0.00, end: 0.22, freq: 587.33, amp: 0.65 },
+      { start: 0.22, end: 0.44, freq: 739.99, amp: 0.70 },
+      { start: 0.44, end: 0.72, freq: 880.00, amp: 0.75 },
+      { start: 0.80, end: 1.02, freq: 587.33, amp: 0.65 },
+      { start: 1.02, end: 1.32, freq: 880.00, amp: 0.78 }
+    ]);
+  }
+  if (!bgKeepAliveAudio) {
+    bgKeepAliveAudio = new Audio();
+    bgKeepAliveAudio.setAttribute("playsinline", "");
+    bgKeepAliveAudio.preload = "auto";
+  }
+}
+
+async function requestNotificationAndWakeLock() {
+  try {
+    if ("Notification" in window && Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
+  } catch (e) {}
+
+  try {
+    if ("wakeLock" in navigator && !wakeLockSentinel) {
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+    }
+  } catch (e) {}
+}
+
+function releaseWakeLock() {
+  try {
+    if (wakeLockSentinel) {
+      wakeLockSentinel.release();
+      wakeLockSentinel = null;
+    }
+  } catch (e) {}
+}
+
+function startBackgroundAudioKeepAlive() {
+  try {
+    ensureAudioAssets();
+    bgKeepAliveAudio.loop = true;
+    bgKeepAliveAudio.volume = 0.05;
+    bgKeepAliveAudio.src = silentWavUrl;
+    const p = bgKeepAliveAudio.play();
+    if (p && p.catch) p.catch(() => {});
+
+    // Set MediaSession metadata so lock screen shows active ECG analysis status
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "EKG Analizi Devam Ediyor...",
+        artist: "EKG Lens",
+        album: "Klinik Karar Destek"
+      });
+    }
+  } catch (e) {}
+}
+
+function sendLockScreenSystemNotification(title, bodyText) {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = {
+      body: bodyText,
+      tag: "ekg-lens-result",
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [300, 120, 300, 120, 400]
+    };
+    if (swRegistration && swRegistration.showNotification) {
+      swRegistration.showNotification(title, opts);
+    } else {
+      new Notification(title, opts);
+    }
   } catch (e) {}
 }
 
 function playCompletionChime(isSuccess = true) {
+  releaseWakeLock();
   try {
     if (navigator.vibrate) {
-      navigator.vibrate(isSuccess ? [180, 90, 240] : [300, 120, 300]);
+      navigator.vibrate(isSuccess ? [250, 100, 250, 100, 350] : [400, 150, 400]);
     }
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
-    if (alertAudioCtx.state === "suspended") {
-      alertAudioCtx.resume();
-    }
-    const now = alertAudioCtx.currentTime;
-    const notes = isSuccess ? [587.33, 880.0] : [440.0, 330.0];
-    notes.forEach((freq, idx) => {
-      const osc = alertAudioCtx.createOscillator();
-      const gain = alertAudioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-      gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.34);
-      osc.connect(gain);
-      gain.connect(alertAudioCtx.destination);
-      osc.start(now + idx * 0.16);
-      osc.stop(now + idx * 0.16 + 0.36);
-    });
   } catch (e) {}
+
+  // 1. Play loud chime through the unlocked HTML5 <audio> element (works even when screen is locked)
+  try {
+    ensureAudioAssets();
+    bgKeepAliveAudio.loop = false;
+    bgKeepAliveAudio.volume = 1.0;
+    bgKeepAliveAudio.src = chimeWavUrl;
+    const playPromise = bgKeepAliveAudio.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {});
+    }
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: isSuccess ? "EKG Analizi Tamamlandı" : "EKG Analizi Tamamlanamadı",
+        artist: "EKG Lens",
+        album: "Rapor Hazır"
+      });
+    }
+  } catch (e) {}
+
+  // 2. Trigger OS-level Lock Screen Notification (delivers native system sound + vibration on locked phone)
+  sendLockScreenSystemNotification(
+    isSuccess ? "🩺 EKG Analizi Tamamlandı" : "⚠️ EKG Analizi Tamamlanamadı",
+    isSuccess
+      ? "EKG yorumu ve ön tanı raporu hazır. Görüntülemek için dokunun."
+      : "Sunucu yoğunluğu nedeniyle analiz tamamlanamadı. Tekrar deneyin."
+  );
+
+  // 3. If screen was locked/hidden, also replay chime the instant the user unlocks/returns to the tab
+  if (document.hidden) {
+    pendingHiddenChime = true;
+  }
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && pendingHiddenChime) {
+    pendingHiddenChime = false;
+    try {
+      if (navigator.vibrate) navigator.vibrate([220, 90, 260]);
+      ensureAudioAssets();
+      bgKeepAliveAudio.loop = false;
+      bgKeepAliveAudio.volume = 1.0;
+      bgKeepAliveAudio.src = chimeWavUrl;
+      bgKeepAliveAudio.play().catch(() => {});
+    } catch (e) {}
+  }
+});
 
 async function startAiAnalysis() {
   if (!imageBundle) {
@@ -761,7 +913,8 @@ async function startAiAnalysis() {
   }
   saveKey(false);
 
-  unlockAlertAudio();
+  requestNotificationAndWakeLock();
+  startBackgroundAudioKeepAlive();
   const btn = document.getElementById("btnAnalyze");
   const out = document.getElementById("reportOutput");
   const clinicalNote = document.getElementById("clinicalContextInput").value.trim();
