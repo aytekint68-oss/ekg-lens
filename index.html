@@ -41,15 +41,15 @@
     line-height: 1.5;
   }
 
-  /* Header */
+  /* Header — Single-line author credit & compact simulator button */
   header {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border);
-    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     position: sticky;
     top: 0;
     z-index: 20;
@@ -57,36 +57,46 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-text {
+    min-width: 0;
   }
   .brand h1 {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     letter-spacing: 0.2px;
+    line-height: 1.2;
   }
   .version-tag {
     background: rgba(34, 197, 94, 0.16);
     color: #86efac;
     border: 1px solid rgba(34, 197, 94, 0.4);
-    font-size: 0.72rem;
-    padding: 2px 8px;
+    font-size: 0.66rem;
+    padding: 1px 6px;
     border-radius: 999px;
     font-weight: 700;
   }
   .author {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .sim-link {
     background: var(--bg-elevated);
     color: var(--accent);
     border: 1px solid rgba(56, 189, 248, 0.45);
     text-decoration: none;
-    font-size: 0.82rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    padding: 9px 13px;
-    border-radius: 10px;
+    padding: 6px 9px;
+    border-radius: 8px;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Main Container */
@@ -94,10 +104,10 @@
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    padding: 14px 12px calc(28px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     flex: 1;
   }
 
@@ -106,10 +116,10 @@
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 16px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 13px;
   }
   .step-title {
     display: flex;
@@ -118,16 +128,16 @@
     gap: 8px;
   }
   .step-title h2 {
-    font-size: 1.02rem;
+    font-size: 1rem;
     font-weight: 700;
     color: #fff;
   }
   .step-num {
     background: rgba(56, 189, 248, 0.16);
     color: var(--accent);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 800;
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 8px;
   }
 
@@ -135,23 +145,23 @@
   .capture-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
   }
   .action-tile {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 18px 12px;
+    gap: 7px;
+    padding: 16px 10px;
     border-radius: 14px;
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 700;
     cursor: pointer;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     color: #fff;
-    min-height: 96px;
+    min-height: 90px;
     text-align: center;
   }
   .action-tile.primary {
@@ -160,7 +170,7 @@
     box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
   }
   .action-tile .ico {
-    font-size: 1.8rem;
+    font-size: 1.75rem;
     line-height: 1;
   }
 
@@ -181,11 +191,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    max-height: 300px;
+    max-height: 290px;
   }
   #previewCanvas {
     max-width: 100%;
-    max-height: 298px;
+    max-height: 288px;
     width: auto;
     height: auto;
     display: block;
@@ -200,8 +210,8 @@
     color: var(--text-main);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 11px 8px;
-    font-size: 0.85rem;
+    padding: 10px 6px;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
     min-height: 44px;
@@ -219,7 +229,7 @@
     gap: 6px;
   }
   .field-label {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-soft);
     display: flex;
@@ -229,7 +239,7 @@
   .key-link {
     color: var(--accent);
     text-decoration: none;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     font-weight: 700;
   }
   .input-row {
@@ -237,43 +247,42 @@
     gap: 8px;
   }
   input[type="password"],
-  input[type="text"],
-  select {
+  input[type="text"] {
     width: 100%;
     background: var(--bg-main);
     border: 1px solid var(--border);
     color: #fff;
-    padding: 12px 13px;
+    padding: 11px 12px;
     border-radius: 11px;
-    font-size: 0.95rem;
-    min-height: 48px;
+    font-size: 0.94rem;
+    min-height: 46px;
     outline: none;
   }
-  input:focus, select:focus {
+  input:focus {
     border-color: var(--accent);
   }
   .save-btn {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     color: #fff;
-    padding: 0 16px;
+    padding: 0 15px;
     border-radius: 11px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
-    min-height: 48px;
+    min-height: 46px;
     white-space: nowrap;
   }
 
   /* Primary Analyze CTA */
   .analyze-btn {
     width: 100%;
-    min-height: 54px;
+    min-height: 52px;
     border: none;
     border-radius: 14px;
     background: linear-gradient(135deg, #2563eb, #7c3aed);
     color: #fff;
-    font-size: 1.02rem;
+    font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
     letter-spacing: 0.2px;
@@ -295,12 +304,12 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     color: var(--text-soft);
-    padding: 8px 12px;
+    padding: 7px 11px;
     border-radius: 9px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    min-height: 38px;
+    min-height: 36px;
   }
   .report-body {
     background: var(--bg-main);
@@ -322,15 +331,19 @@
     border: 1px solid rgba(34, 197, 94, 0.5);
     color: #bbf7d0;
     text-decoration: none;
-    padding: 13px;
+    padding: 12px;
     border-radius: 12px;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 700;
     text-align: center;
   }
-  .disclaimer {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  .ai-warning {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.79rem;
     line-height: 1.45;
   }
 </style>
@@ -339,15 +352,15 @@
 
 <header>
   <div class="brand">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" style="flex-shrink:0;">
       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
     </svg>
-    <div>
-      <div style="display:flex;align-items:center;gap:7px;">
+    <div class="brand-text">
+      <div style="display:flex;align-items:center;gap:6px;">
         <h1>EKG Lens</h1>
         <span class="version-tag">v1.0</span>
       </div>
-      <div class="author">Hazırlayan: <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
+      <div class="author">Hazırlayan : <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
     </div>
   </div>
   <a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-link">
@@ -389,7 +402,7 @@
     </div>
   </section>
 
-  <!-- ADIM 2: AI ANALİZ AYARI & ÇALIŞTIR -->
+  <!-- ADIM 2: AI ANALİZİ -->
   <section class="card">
     <div class="step-title">
       <h2>2. Yapay Zeka Analizi</h2>
@@ -409,16 +422,6 @@
       </div>
     </div>
 
-    <div class="field-group">
-      <label class="field-label" for="modelSelect">Analiz Modeli</label>
-      <select id="modelSelect">
-        <option value="auto" selected>Otomatik Akıllı Seçim (Önerilen)</option>
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Hızlı & Yüksek Kota)</option>
-        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Detaylı Görsel)</option>
-        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Standart)</option>
-      </select>
-    </div>
-
     <button type="button" class="analyze-btn" id="btnAnalyze" onclick="startAiAnalysis()">
       ✨ EKG Görselini Yorumla
     </button>
@@ -427,7 +430,7 @@
   <!-- SONUÇ RAPORU -->
   <section class="card">
     <div class="report-header">
-      <h2 style="font-size:1.02rem;font-weight:700;">Klinik Analiz Raporu</h2>
+      <h2 style="font-size:1rem;font-weight:700;">Klinik Analiz Raporu</h2>
       <button type="button" class="copy-btn" onclick="copyReportText()">📋 Raporu Kopyala</button>
     </div>
 
@@ -435,18 +438,18 @@
 
     <div class="report-body" id="reportOutput">EKG fotoğrafını çektikten veya galeriden seçtikten sonra "✨ EKG Görselini Yorumla" butonuna dokunun.
 
-Rapor burada sade ve okunaklı başlıklar halinde görüntülenecektir.</div>
+En olası tanı, ayırıcı tanı ve klinik yaklaşım özeti raporun en üstünde görüntülenecektir.</div>
 
-    <p class="disclaimer">
-      ⚠️ Eğitim ve klinik karar destek amaçlıdır; kesin tanı ve tedavi kararı hekim değerlendirmesine dayanmalıdır.
-    </p>
+    <div class="ai-warning">
+      ⚠️ <strong>Uyarı:</strong> Yapay zeka hata yapabilir; görüntü açısı, parlama veya artefaktlar yorumu etkileyebilir. Bu değerlendirme yalnızca eğitim ve karar destek amaçlıdır; kesin tanı ve tedavi kararı hekim muayenesine dayanmalıdır.
+    </div>
   </section>
 
 </main>
 
 <script>
 // EKG Lens — Sade Mobil EKG Analiz Uygulaması v1.0
-// Hazırlayan ve Geliştiren: Aytekin Topçu
+// Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
 let suppressGrid = false;
@@ -601,30 +604,28 @@ async function startAiAnalysis() {
 
   const prompt = `Sen deneyimli bir kardiyoloji ve elektrofizyoloji uzmanısın. Yüklenen EKG görüntüsünü sistematik olarak analiz et ve Türkçe klinik rapor yaz.
 
-Başlıklar:
-1. Görüntü Kalitesi ve Kalibrasyon
-2. Kalp Hızı ve Ritim
-3. P Dalgası ve PR Aralığı
-4. QRS Kompleksi (Süre, Dal/Fasiküler Blok, Aks)
-5. ST Segmenti, T Dalgası ve QTc (İskemi / STEMI Lokalizasyonu / Kanalopati)
-6. En Olası Tanı ve Ayırıcı Tanı
-7. Klinik Yaklaşım Özeti`;
+ÖNEMLİ SIRALAMA KURALI: Hekimin acil pratikte hızlı okuyabilmesi için EN ÜSTTE mutlaka "En Olası Tanı ve Ayırıcı Tanı" ile "Klinik Yaklaşım Özeti" yer almalıdır; ayrıntılı dalga ve aralık ölçümleri bunların altında sıralanmalıdır.
 
-  const choice = document.getElementById("modelSelect").value;
-  const models = choice === "auto"
-    ? ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"]
-    : [choice];
+Raporu tam olarak şu sırayla ve net başlıklarla yaz:
+1. EN OLASI TANI VE AYIRICI TANI
+2. KLİNİK YAKLAŞIM ÖZETİ
+3. Kalp Hızı ve Ritim
+4. P Dalgası ve PR Aralığı
+5. QRS Kompleksi (Süre, Dal/Fasiküler Blok, Aks)
+6. ST Segmenti, T Dalgası ve QTc (İskemi / STEMI Lokalizasyonu / Kanalopati)
+7. Görüntü Kalitesi ve Kalibrasyon Notu`;
+
+  // Automatic fallback queue prioritizing high-quota fast multimodal models
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
 
   const base64Data = preparedJpegDataUrl.split(",")[1];
   let resultText = "";
-  let usedModel = "";
   let errMsg = "";
 
   for (const m of models) {
     try {
-      out.textContent = `EKG analiz ediliyor (${m})...`;
+      out.textContent = "EKG analiz ediliyor, lütfen bekleyin...";
       resultText = await requestGemini(apiKey, m, prompt, base64Data);
-      usedModel = m;
       break;
     } catch (e) {
       errMsg = e.message;
@@ -632,9 +633,7 @@ Başlıklar:
   }
 
   if (resultText) {
-    out.textContent = resultText.trim() + `
-
-— Kullanılan Model: ${usedModel}`;
+    out.textContent = resultText.trim();
     simSlot.innerHTML = `<a href="https://aytekint68-oss.github.io/ekg-simulatoru/" target="_blank" rel="noopener noreferrer" class="sim-cta">📈 EKG Simülatöründe Ritmi İncele (75 Ritim) ↗</a>`;
   } else {
     out.textContent = `Analiz tamamlanamadı: ${errMsg}
