@@ -378,12 +378,12 @@
       <label class="action-tile primary">
         <span class="ico">📸</span>
         <span>Kamerayla Çek</span>
-        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event)" />
+        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event, true)" />
       </label>
       <label class="action-tile">
         <span class="ico">🖼️</span>
         <span>Galeriden Seç</span>
-        <input type="file" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+        <input type="file" accept="image/*" style="display:none;" onchange="handleImageSelect(event, false)" />
       </label>
     </div>
 
@@ -391,11 +391,12 @@
       <div class="preview-frame">
         <canvas id="previewCanvas"></canvas>
       </div>
-      <div class="image-tools">
+      <div class="image-tools" style="grid-template-columns: repeat(5, 1fr);">
         <button type="button" class="tool-btn" onclick="rotateImage90()">↻ Döndür</button>
         <button type="button" class="tool-btn active" id="btnEnhance" onclick="toggleEnhance()">✨ Netleştir</button>
-        <button type="button" class="tool-btn" id="btnFilterGrid" onclick="toggleGridFilter()">🪄 Izgara Sil</button>
-        <button type="button" class="tool-btn" onclick="clearSelectedImage()">✕ Temizle</button>
+        <button type="button" class="tool-btn" id="btnFilterGrid" onclick="toggleGridFilter()">🪄 Izgara</button>
+        <button type="button" class="tool-btn" onclick="saveCurrentPhotoToDevice()">💾 Kaydet</button>
+        <button type="button" class="tool-btn" onclick="clearSelectedImage()">✕ Sil</button>
       </div>
     </div>
   </section>
@@ -497,9 +498,53 @@ function appendContext(text) {
   }
 }
 
-function handleImageSelect(ev) {
+let lastRawFile = null;
+
+function buildTimestampFilename(ext = "jpg") {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `EKG_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.${ext}`;
+}
+
+function triggerFileDownload(blobOrFile, filename) {
+  try {
+    const url = URL.createObjectURL(blobOrFile);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch (e) {}
+}
+
+function saveCurrentPhotoToDevice() {
+  if (!lastRawFile && !currentImg) return;
+  const filename = buildTimestampFilename("jpg");
+  if (lastRawFile) {
+    triggerFileDownload(lastRawFile, filename);
+  } else if (workCanvas.toBlob) {
+    workCanvas.toBlob(blob => {
+      if (blob) triggerFileDownload(blob, filename);
+    }, "image/jpeg", 0.94);
+  }
+}
+
+function handleImageSelect(ev, isFromCamera = false) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
+  lastRawFile = file;
+
+  // Automatically save original camera capture to device gallery/downloads
+  if (isFromCamera) {
+    const ext = (file.name && file.name.includes(".")) ? file.name.split(".").pop() : "jpg";
+    triggerFileDownload(file, buildTimestampFilename(ext));
+  }
+
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
@@ -541,6 +586,7 @@ function toggleGridFilter() {
 
 function clearSelectedImage() {
   currentImg = null;
+  lastRawFile = null;
   imageBundle = null;
   rotationDeg = 0;
   suppressGrid = false;
