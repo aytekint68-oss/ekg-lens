@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="EKG Lens" />
-<title>EKG Lens — Mobil EKG Analiz Asistanı v1.8 | Aytekin Topçu</title>
+<title>EKG Lens — Mobil EKG Analiz Asistanı v1.9 | Aytekin Topçu</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)' fill-opacity='0.24' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23059669' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='10,33 21,33 25,25 29,43 33,16 38,47 42,29 46,33 54,33' fill='none' stroke='%2322c55e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EKG%20Lens%20-%20Mobil%20EKG%20Analiz%22%2C%22short_name%22%3A%22EKG%20Lens%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
@@ -188,9 +188,22 @@
     height: auto;
     display: block;
   }
+  .deskew-badge {
+    font-size: 0.75rem;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    padding: 5px 9px;
+    text-align: center;
+    display: none;
+  }
+  .deskew-badge.visible {
+    display: block;
+  }
   .image-tools {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
   .tool-btn {
@@ -358,7 +371,7 @@
     <div class="brand-text">
       <div style="display:flex;align-items:center;gap:6px;">
         <h1>EKG Lens</h1>
-        <span class="version-tag">v1.8</span>
+        <span class="version-tag">v1.9</span>
       </div>
       <div class="author">Hazırlayan : <strong style="color:#f1f5f9;">Aytekin Topçu</strong></div>
     </div>
@@ -391,8 +404,10 @@
       <div class="preview-frame">
         <canvas id="previewCanvas"></canvas>
       </div>
+      <div class="deskew-badge" id="deskewBadge">📐 Otomatik Hizalama: 0.0°</div>
       <div class="image-tools">
-        <button type="button" class="tool-btn" onclick="rotateImage90()">↻ Döndür</button>
+        <button type="button" class="tool-btn" onclick="rotateImage90()">↻ 90° Döndür</button>
+        <button type="button" class="tool-btn active" id="btnAutoDeskew" onclick="toggleAutoDeskew()">📐 Açı Düzelt</button>
         <button type="button" class="tool-btn active" id="btnEnhance" onclick="toggleEnhance()">✨ Netleştir</button>
         <button type="button" class="tool-btn" id="btnFilterGrid" onclick="toggleGridFilter()">🪄 Izgara</button>
         <button type="button" class="tool-btn" onclick="saveCurrentPhotoToDevice()">💾 Kaydet</button>
@@ -460,10 +475,12 @@ Analiz tamamlandığında sesli uyarı verilecek ve rapor burada görüntülenec
 </main>
 
 <script>
-// EKG Lens — Mobil EKG Analiz Asistanı v1.8 (gemini-4-hydrogen Primary + Silent Quota Failover + Lead Reversal + 4-Crop)
+// EKG Lens — Mobil EKG Analiz Asistanı v1.9 (Auto-Deskew Angle Correction + gemini-4-hydrogen + Lead Reversal + 4-Crop)
 // Hazırlayan : Aytekin Topçu
 let currentImg = null;
 let rotationDeg = 0;
+let autoDeskew = true;
+let detectedSkewDeg = 0;
 let autoEnhance = true;
 let suppressGrid = false;
 let imageBundle = null; // { full, leftHalf, rightHalf, bottomStrip } base64 JPEGs
@@ -561,8 +578,11 @@ function handleImageSelect(ev, isFromCamera = false) {
     img.onload = function() {
       currentImg = img;
       rotationDeg = 0;
+      autoDeskew = true;
+      detectedSkewDeg = 0;
       autoEnhance = true;
       suppressGrid = false;
+      document.getElementById("btnAutoDeskew").classList.add("active");
       document.getElementById("btnEnhance").classList.add("active");
       document.getElementById("btnFilterGrid").classList.remove("active");
       document.getElementById("previewWrap").classList.add("has-image");
@@ -577,6 +597,13 @@ function handleImageSelect(ev, isFromCamera = false) {
 function rotateImage90() {
   if (!currentImg) return;
   rotationDeg = (rotationDeg + 90) % 360;
+  renderPreview();
+}
+
+function toggleAutoDeskew() {
+  if (!currentImg) return;
+  autoDeskew = !autoDeskew;
+  document.getElementById("btnAutoDeskew").classList.toggle("active", autoDeskew);
   renderPreview();
 }
 
@@ -599,8 +626,10 @@ function clearSelectedImage() {
   lastRawFile = null;
   imageBundle = null;
   rotationDeg = 0;
+  detectedSkewDeg = 0;
   suppressGrid = false;
   document.getElementById("previewWrap").classList.remove("has-image");
+  document.getElementById("deskewBadge").classList.remove("visible");
   document.getElementById("btnFilterGrid").classList.remove("active");
 }
 
@@ -615,6 +644,92 @@ function extractCropBase64(srcCanvas, sx, sy, sw, sh, targetMaxDim = 1400) {
   return cropCanvas.toDataURL("image/jpeg", 0.92).split(",")[1];
 }
 
+// Fast Projection-Profile Skew Angle Detector (-15° to +15°, step 0.15°)
+// Detects horizontal ECG paper grid lines (pink/red) and dark isoelectric baselines to auto-level tilted camera captures
+function estimateEcgSkewAngle(srcCanvas) {
+  const probeW = 360;
+  const scale = probeW / srcCanvas.width;
+  const probeH = Math.max(80, Math.round(srcCanvas.height * scale));
+
+  const pCan = document.createElement("canvas");
+  pCan.width = probeW;
+  pCan.height = probeH;
+  const pCtx2 = pCan.getContext("2d");
+  pCtx2.drawImage(srcCanvas, 0, 0, probeW, probeH);
+
+  const imgData = pCtx2.getImageData(0, 0, probeW, probeH).data;
+  const xMin = Math.floor(probeW * 0.10);
+  const xMax = Math.floor(probeW * 0.90);
+  const yMin = Math.floor(probeH * 0.10);
+  const yMax = Math.floor(probeH * 0.90);
+
+  const ptsX = [];
+  const ptsY = [];
+  for (let y = yMin + 1; y < yMax - 1; y += 2) {
+    for (let x = xMin; x < xMax; x += 2) {
+      const idxUp = ((y - 1) * probeW + x) * 4;
+      const idxDn = ((y + 1) * probeW + x) * 4;
+
+      const lumUp = 0.299 * imgData[idxUp] + 0.587 * imgData[idxUp + 1] + 0.114 * imgData[idxUp + 2];
+      const lumDn = 0.299 * imgData[idxDn] + 0.587 * imgData[idxDn + 1] + 0.114 * imgData[idxDn + 2];
+      const greenUp = imgData[idxUp + 1];
+      const greenDn = imgData[idxDn + 1];
+
+      const grad = Math.abs(lumDn - lumUp) + 0.7 * Math.abs(greenDn - greenUp);
+      if (grad > 28) {
+        ptsX.push(x - probeW * 0.5);
+        ptsY.push(y - probeH * 0.5);
+      }
+    }
+  }
+
+  if (ptsX.length < 150) return 0;
+
+  let bestAngle = 0;
+  let bestScore = -1;
+  const nPts = ptsX.length;
+
+  function evalAngle(deg) {
+    const rad = (deg * Math.PI) / 180;
+    const sinA = Math.sin(rad);
+    const cosA = Math.cos(rad);
+    const bins = new Int32Array(probeH * 2);
+    const offset = probeH;
+    for (let i = 0; i < nPts; i++) {
+      const yRot = Math.round(-ptsX[i] * sinA + ptsY[i] * cosA) + offset;
+      if (yRot >= 0 && yRot < bins.length) {
+        bins[yRot]++;
+      }
+    }
+    let score = 0;
+    for (let b = 0; b < bins.length; b++) {
+      const v = bins[b];
+      score += v * v;
+    }
+    return score;
+  }
+
+  for (let deg = -15.0; deg <= 15.0; deg += 0.5) {
+    const sc = evalAngle(deg);
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestAngle = deg;
+    }
+  }
+
+  const coarseBest = bestAngle;
+  for (let deg = coarseBest - 0.6; deg <= coarseBest + 0.6; deg += 0.15) {
+    const sc = evalAngle(deg);
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestAngle = deg;
+    }
+  }
+
+  if (Math.abs(bestAngle) < 0.35) return 0;
+  return Math.round(bestAngle * 10) / 10;
+}
+
 function renderPreview() {
   if (!currentImg) return;
   const maxDim = 2400;
@@ -626,14 +741,55 @@ function renderPreview() {
     h = Math.round(h * scale);
   }
   const swap = (rotationDeg === 90 || rotationDeg === 270);
-  workCanvas.width = swap ? h : w;
-  workCanvas.height = swap ? w : h;
+  const baseW = swap ? h : w;
+  const baseH = swap ? w : h;
 
+  // Step A: Render base 90°-step rotated image onto temp canvas to measure fine grid skew angle
+  const tempCanvas = document.createElement("canvas");
+  tempCanvas.width = baseW;
+  tempCanvas.height = baseH;
+  const tCtx = tempCanvas.getContext("2d");
+  tCtx.save();
+  tCtx.translate(baseW / 2, baseH / 2);
+  tCtx.rotate((rotationDeg * Math.PI) / 180);
+  tCtx.drawImage(currentImg, -w / 2, -h / 2, w, h);
+  tCtx.restore();
+
+  detectedSkewDeg = autoDeskew ? estimateEcgSkewAngle(tempCanvas) : 0;
+
+  const badge = document.getElementById("deskewBadge");
+  if (badge) {
+    if (autoDeskew && Math.abs(detectedSkewDeg) >= 0.35) {
+      const sign = detectedSkewDeg > 0 ? "+" : "";
+      badge.textContent = `📐 Otomatik Açı Düzeltme Uygulandı: ${sign}${detectedSkewDeg.toFixed(1)}°`;
+      badge.classList.add("visible");
+    } else if (!autoDeskew) {
+      badge.textContent = "📐 Açı Düzeltme: Kapalı (Ham Çekim Açısı)";
+      badge.classList.add("visible");
+    } else {
+      badge.classList.remove("visible");
+    }
+  }
+
+  // Step B: Apply fine deskew rotation with subtle edge-crop zoom so corners remain clean
+  workCanvas.width = baseW;
+  workCanvas.height = baseH;
   const wCtx = workCanvas.getContext("2d");
+  wCtx.fillStyle = "#ffffff";
+  wCtx.fillRect(0, 0, baseW, baseH);
+
+  const fineRad = (-detectedSkewDeg * Math.PI) / 180;
+  const absSin = Math.abs(Math.sin(fineRad));
+  const absCos = Math.abs(Math.cos(fineRad));
+  const coverScale = detectedSkewDeg !== 0
+    ? Math.min(1.18, Math.max((baseW * absCos + baseH * absSin) / baseW, (baseW * absSin + baseH * absCos) / baseH))
+    : 1.0;
+
   wCtx.save();
-  wCtx.translate(workCanvas.width / 2, workCanvas.height / 2);
-  wCtx.rotate((rotationDeg * Math.PI) / 180);
-  wCtx.drawImage(currentImg, -w / 2, -h / 2, w, h);
+  wCtx.translate(baseW / 2, baseH / 2);
+  wCtx.rotate(fineRad);
+  wCtx.scale(coverScale, coverScale);
+  wCtx.drawImage(tempCanvas, -baseW / 2, -baseH / 2, baseW, baseH);
   wCtx.restore();
 
   if (autoEnhance || suppressGrid) {
@@ -693,10 +849,6 @@ function formatRetryWaitTurkish(msg) {
 }
 
 async function getAvailableGeminiModels(apiKey) {
-  // Priority order:
-  // 1. gemini-4-hydrogen (Primary multimodal reasoning model available on Free Tier)
-  // 2. gemini-3.8-flash (Secondary multimodal model)
-  // 3. gemini-3.5-flash & gemini-3.5-flash-lite (High-quota fallback models)
   const guaranteedIds = [
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
